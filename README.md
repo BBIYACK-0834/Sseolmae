@@ -33,20 +33,77 @@ Figma에서 [로그인](https://www.figma.com/design/tXGsN96m8NMhqJzDSGVx4t/?nod
 
 ## 로컬과 GitHub Codespaces 실행
 
-두 환경 모두 저장소 루트에서 실행합니다. Windows에서는 PowerShell이나 Git Bash를 사용할 수 있습니다. 로컬에는 JDK 21, Maven 3.9+, Node.js 22.12+가 필요합니다. Codespaces에서는 저장소의 dev container가 도구를 설치합니다.
+### 1. 현재 Codespace 복구 또는 로컬에 처음 내려받기
+
+**기존 Codespace**에서는 다음을 실행합니다. 현재 위치가 `frontend/`여도 됩니다. 브랜치 이름이 맞아도 최신 커밋을 받아야 루트 실행 파일이 생깁니다.
 
 ```bash
-npm run setup
-npm test
-npm run dev
+cd "$(git rev-parse --show-toplevel)" &&
+git fetch origin &&
+git switch feat/media-art-sledding-scaffold &&
+git merge --ff-only origin/feat/media-art-sledding-scaffold &&
+ls package.json frontend/package-lock.json scripts/development.mjs .devcontainer/devcontainer.json
 ```
 
-- `setup`은 프론트 잠금 파일로 의존성을 설치합니다. 최초 실행 및 잠금 파일 변경 후 실행합니다.
-- `test`는 Spring 테스트 후 React 프로덕션 빌드를 수행합니다. 테스트에는 소셜 앱 키나 결제 키가 필요하지 않습니다.
-- `dev`는 두 서버를 함께 시작합니다. 종료하려면 Ctrl+C를 누릅니다. Spring의 시작 로그가 뜰 때까지 기다립니다. 포트 5173과 8080은 비어 있어야 합니다.
-- 로컬에서는 http://localhost:5173 을 엽니다. Codespaces에서는 **Ports → 5173 → Open in Browser**를 선택합니다. 편집기 주소와 앱 주소가 다릅니다. 8080은 내부 프록시용입니다. 프론트·로그인·결제 복귀를 모두 5173 주소에서 테스트합니다.
-- 기존 Codespace는 먼저 해당 변경이 있는 브랜치로 전환하고 업데이트한 다음 명령 팔레트에서 **Codespaces: Rebuild Container**를 실행합니다. 아직 PR 상태인 경우 브랜치는 `feat/media-art-sledding-scaffold`입니다.
-- 개발 실행기는 demo 회차와 `backend/data/development.mv.db`를 사용하고 백업을 끕니다. 로컬과 Codespace는 각각 독립된 DB입니다. 컨테이너 재빌드 후에도 워크스페이스에 남지만 Codespace 삭제 시 함께 사라집니다.
+Git이 로컬 변경 충돌이나 분기를 보고하면 그 자리에서 멈춥니다. `git status --short --branch`와 `git log --oneline --left-right HEAD...origin/feat/media-art-sledding-scaffold`로 차이를 확인하세요. 원격 파일은 `git ls-tree --name-only origin/feat/media-art-sledding-scaffold`로 확인합니다. 로컬에서 파일만 삭제된 경우 `git status -- package.json`으로 의도한 변경인지 먼저 확인합니다.
+
+**새 로컬 작업 폴더**에서는 아래 두 줄부터 시작합니다. 이후 Bash 예시는 Windows의 Git Bash, macOS 및 Linux 터미널에서 같습니다.
+
+```bash
+git clone --branch feat/media-art-sledding-scaffold https://github.com/BBIYACK-0834/Sseolmae.git
+cd Sseolmae
+```
+
+### 2. Java·Maven·Node 확인
+
+```bash
+java -version
+javac -version
+mvn -version
+node -v
+npm -v
+```
+
+JDK 21(`javac` 포함), Maven 3.9+, Node.js 22.12+가 필요합니다. Maven이 표시하는 Java 버전도 21인지 확인합니다. Codespace에 도구가 없거나 버전이 다르면 1단계로 설정을 받은 뒤 GitHub CLI로 재빌드합니다.
+
+```bash
+gh codespace rebuild -c "$CODESPACE_NAME"
+```
+
+재빌드로 터미널이 끊기면 같은 Codespace에 다시 접속해 저장소 루트에서 2단계 버전 확인부터 이어갑니다. Codespace 내부 토큰의 권한이 부족하면 **내 PC의 터미널**에서 `gh auth login`, `gh codespace list`를 실행한 뒤 `gh codespace rebuild -c laughing-space-couscous-6ppq469wxjxcp9q`를 실행할 수 있습니다.
+
+### 3. 두 서버 설치·테스트·실행
+
+저장소 루트에서 실행합니다. 각 단계가 성공해야 다음 단계가 시작됩니다.
+
+```bash
+npm run setup && npm test && npm run dev
+```
+
+`setup`은 프론트 잠금 파일을 기준으로 Vite를 포함한 의존성을 설치합니다. `test`는 백엔드 테스트 후 React 빌드를 실행합니다. `dev`는 Spring(8080)과 React(5173)를 함께 실행합니다. 첫 실행은 Maven 의존성 다운로드로 시간이 걸릴 수 있습니다. Spring의 시작 로그가 뜬 후에도 이 터미널은 켜 두세요.
+
+### 4. 두 번째 터미널에서 접속 확인
+
+```bash
+curl -fsS http://localhost:8080/api/slots
+curl -fsS http://localhost:5173/api/slots
+```
+
+두 요청 모두 회차 JSON 배열이 나오면 백엔드와 프론트 프록시가 연결된 상태입니다. 로컬 PC에서는 http://localhost:5173 을 엽니다. Codespaces에서는 다음 명령이 출력한 **5173 HTTPS 주소**를 같은 GitHub 계정으로 로그인한 브라우저에서 엽니다.
+
+```bash
+printf 'https://%s-5173.%s\n' "$CODESPACE_NAME" "${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
+```
+
+편집기 주소와 웹앱 주소는 다릅니다. 8080은 내부용입니다. 서버 종료는 첫 터미널에서 Ctrl+C, 재실행은 루트에서 `npm run dev`입니다. 개발 DB는 각 환경의 `backend/data/development.mv.db`에 저장됩니다. Codespace 삭제 시 데이터도 사라집니다.
+
+| 터미널 오류 | 확인 및 해결 |
+| --- | --- |
+| 루트 package.json ENOENT | 1단계로 원격 브랜치를 동기화하고 파일 목록 확인 |
+| Missing script: setup 또는 test | frontend 폴더에서 실행한 경우. 루트로 올라가 `npm run`으로 setup, test, dev 확인 |
+| vite: not found | 루트에서 `npm run setup`이 성공한 뒤 다시 실행 |
+| mvn not found 또는 release version 21 not supported | 2단계로 Maven과 Maven이 사용하는 JDK를 점검 |
+| 5173 또는 8080 포트 사용 중 | 이전 서버 터미널에서 Ctrl+C 후 재실행. Codespace에서는 `ss -ltnp`로 점유 프로세스 확인 |
 
 ### 개발 OAuth 및 카드 결제
 
