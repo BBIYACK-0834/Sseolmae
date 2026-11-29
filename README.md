@@ -31,22 +31,28 @@ Figma에서 [로그인](https://www.figma.com/design/tXGsN96m8NMhqJzDSGVx4t/?nod
 
 통합권은 별도 배정 정원을 사용합니다. 부분 환불, 회차 변경, 개인별 분할 입장, 토스 관리자에서 직접 한 환불의 자동 동기화는 지원하지 않습니다. 이메일 소유 인증·비밀번호 재설정은 미지원이며 외부 백업 저장소와 배포 환경은 별도 구성 대상입니다.
 
-## 로컬 실행
+## 로컬과 GitHub Codespaces 실행
 
-Java **JDK 21**, Maven 3.9 이상, Node.js 22.12 이상을 준비합니다. 저장소 루트에서 터미널 두 개를 엽니다.
-
-```bash
-cd backend
-mvn spring-boot:run -Dspring-boot.run.profiles=demo
-```
+두 환경 모두 저장소 루트에서 실행합니다. Windows에서는 PowerShell이나 Git Bash를 사용할 수 있습니다. 로컬에는 JDK 21, Maven 3.9+, Node.js 22.12+가 필요합니다. Codespaces에서는 저장소의 dev container가 도구를 설치합니다.
 
 ```bash
-cd frontend
-npm ci
+npm run setup
+npm test
 npm run dev
 ```
 
-브라우저에서 http://localhost:5173 을 엽니다. 프론트와 백엔드 요청은 Vite 프록시를 통해 같은 출처로 처리합니다. 안내와 회차 목록은 외부 키 없이 확인할 수 있습니다. 소셜 로그인과 결제는 아래 환경변수를 백엔드 프로세스에 설정한 후 서버를 재시작하면 활성화됩니다. 프론트 개발 서버 주소와 인증 제공자에 등록한 주소에서 localhost 표기를 통일하세요.
+- `setup`은 프론트 잠금 파일로 의존성을 설치합니다. 최초 실행 및 잠금 파일 변경 후 실행합니다.
+- `test`는 Spring 테스트 후 React 프로덕션 빌드를 수행합니다. 테스트에는 소셜 앱 키나 결제 키가 필요하지 않습니다.
+- `dev`는 두 서버를 함께 시작합니다. 종료하려면 Ctrl+C를 누릅니다. Spring의 시작 로그가 뜰 때까지 기다립니다. 포트 5173과 8080은 비어 있어야 합니다.
+- 로컬에서는 http://localhost:5173 을 엽니다. Codespaces에서는 **Ports → 5173 → Open in Browser**를 선택합니다. 편집기 주소와 앱 주소가 다릅니다. 8080은 내부 프록시용입니다. 프론트·로그인·결제 복귀를 모두 5173 주소에서 테스트합니다.
+- 기존 Codespace는 먼저 해당 변경이 있는 브랜치로 전환하고 업데이트한 다음 명령 팔레트에서 **Codespaces: Rebuild Container**를 실행합니다. 아직 PR 상태인 경우 브랜치는 `feat/media-art-sledding-scaffold`입니다.
+- 개발 실행기는 demo 회차와 `backend/data/development.mv.db`를 사용하고 백업을 끕니다. 로컬과 Codespace는 각각 독립된 DB입니다. 컨테이너 재빌드 후에도 워크스페이스에 남지만 Codespace 삭제 시 함께 사라집니다.
+
+### 개발 OAuth 및 카드 결제
+
+OAuth를 테스트하려면 아래 표의 localhost 콜백과 Codespaces의 HTTPS 콜백을 제공자 콘솔에 각각 등록합니다. 예를 들어 Codespaces에서 구글 콜백은 `https://<codespace-name>-5173.<forwarding-domain>/login/oauth2/code/google`입니다. 카카오·네이버는 마지막 경로가 각각 `kakao`, `naver`입니다. 실행기가 실제 공개 origin과 Secure 쿠키 사용 여부를 자동 설정합니다. 다른 Codespace를 생성하면 주소도 달라집니다.
+
+Codespaces 비밀 값은 GitHub Codespaces secrets에서 저장소 접근을 허용한 후 Codespace를 재시작합니다. 로컬에서는 실행하는 터미널의 환경변수로 설정합니다. 토스 결제 테스트는 같은 테스트 상점의 키 쌍을 사용합니다. 테스트 키 없이 데모 일정 조회와 기본 회원가입·로그인은 가능합니다. 비공개 포트는 GitHub 로그인 세션이 있는 브라우저로 엽니다. 모바일 결제 앱에서 다른 브라우저로 복귀하는 경로는 별도의 HTTPS 검증 서버에서도 확인하세요.
 
 ## 기본 로그인과 OAuth2 로그인
 
