@@ -1,3 +1,4 @@
+import { ImageManager } from './HomeImages'
 import { useEffect, useState } from 'react'
 import { request } from './api'
 
@@ -22,7 +23,7 @@ export default function Staff({session}) {
     setEdit(row?.id || '')
     setTerms(row?{capacity:row.capacity,price:row.price,childPrice:row.child_price,saleOpen:row.sale_open}:empty)
   }
-  return <section className="panel"><h2>운영 관리</h2>
+  return <section className="panel"><h2>운영 관리</h2><ImageManager session={session}/>
     <p role="status">{message}</p><fieldset disabled={busy}>
     <h3>판매 회차</h3>
     <select aria-label="관리할 회차" value={edit} onChange={e=>select(rows.find(r=>r.id===e.target.value))}>

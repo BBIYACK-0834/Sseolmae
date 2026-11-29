@@ -31,6 +31,7 @@ public class SecurityConfig {
       @Value("${venue.origin}") String origin) throws Exception {
     http.addFilterBefore(new AuthRequestLimit(), org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class);
     http.authorizeHttpRequests(auth -> auth
+        .requestMatchers(org.springframework.http.HttpMethod.GET,"/api/home-images","/api/home-images/*").permitAll()
         .requestMatchers("/api/session", "/api/experiences", "/api/slots", "/api/auth/register", "/error").permitAll()
         .anyRequest().authenticated())
         .exceptionHandling(errors -> errors.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

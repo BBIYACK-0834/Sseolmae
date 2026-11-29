@@ -1,3 +1,4 @@
+import { HomeHero } from './HomeImages'
 import Staff from './Staff'
 import Login from './Login'
 import { createRoot } from 'react-dom/client'
@@ -133,7 +134,7 @@ function App() {
         )}
         {home ? (
           <>
-            <section className="hero">
+            <HomeHero>
               <div className="wrap hero-copy">
                 <p>미디어아트 전시 · 눈썰매장</p>
                 <h1>
@@ -144,7 +145,7 @@ function App() {
                   이용권 예매 <span>↗</span>
                 </a>
               </div>
-            </section>
+            </HomeHero>
             <div className="quick wrap">
               {[
                 ['booking', '이용권 예매'],

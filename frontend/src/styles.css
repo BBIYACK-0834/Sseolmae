@@ -423,3 +423,5 @@ footer a {
 
 .auth-links {display:flex; align-items:center; gap:12px; font-size:14px;}
 .auth-panel .auth-switch {display:block;text-align:center;margin:10px 0;}
+
+.banner-controls {display:flex;align-items:center;gap:12px;padding-bottom:18px;}

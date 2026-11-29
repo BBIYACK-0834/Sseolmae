@@ -35,13 +35,13 @@ export default function Login({ session, signup = false }) {
     <form onSubmit={submit}>
       <h3>{signup ? '이메일로 가입' : '기본 로그인'}</h3>
       <fieldset disabled={busy}>
-        <label>이메일<input type="email" autoComplete="username" required maxLength="254" value={email} onChange={e=>setEmail(e.target.value)}/></label>
+        <label>{signup ? '이메일' : '이메일 또는 개발자 아이디'}<input type={signup ? 'email' : 'text'} autoComplete="username" required maxLength="254" value={email} onChange={e=>setEmail(e.target.value)}/></label>
         <label>비밀번호<input type="password" autoComplete={signup?'new-password':'current-password'} required minLength={signup?10:undefined} maxLength="128" value={password} onChange={e=>setPassword(e.target.value)}/></label>
         {signup && <label>비밀번호 확인<input type="password" required autoComplete="new-password" value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label>}
         {signup && <p className="hint">비밀번호는 10~128자로 입력해 주세요.</p>}
         {error && <p role="alert" className="notice">{error}</p>}
         {location.hash === '#login-after-signup' && <p role="status">가입 요청을 처리했습니다. 이메일과 비밀번호로 로그인해 주세요.</p>}
-        <button className="primary-auth" type="submit">{busy?'처리 중…':signup?'회원가입':'이메일로 로그인'}</button>
+        <button className="primary-auth" type="submit">{busy?'처리 중…':signup?'회원가입':'로그인'}</button>
         <a className="auth-switch" href={signup?'#login':'#signup'}>{signup?'로그인으로 돌아가기':'이메일 회원가입'}</a>
       </fieldset>
     </form>

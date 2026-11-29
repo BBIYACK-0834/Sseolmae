@@ -18,7 +18,8 @@ import org.springframework.http.HttpStatus;
 public class LocalAccounts implements UserDetailsService {
   private final JdbcTemplate db;
   private final PasswordEncoder encoder;
-  public LocalAccounts(JdbcTemplate db, PasswordEncoder encoder) { this.db=db; this.encoder=encoder; }
+  private final com.sseolmae.ops.Staff staff;
+  public LocalAccounts(JdbcTemplate db, PasswordEncoder encoder, com.sseolmae.ops.Staff staff) { this.db=db; this.encoder=encoder; this.staff=staff; }
   static String normalized(String email) { return email.strip().toLowerCase(Locale.ROOT); }
 
   @Transactional
@@ -35,6 +36,7 @@ public class LocalAccounts implements UserDetailsService {
 
   @Override
   public UserDetails loadUserByUsername(String email) {
+    if (com.sseolmae.ops.Staff.LOGIN.equals(normalized(email))) return staff.principal();
     return db.query("SELECT user_id,password_hash FROM local_credential WHERE email=?",
         (row,index)->User.withUsername(row.getString("user_id")).password(row.getString("password_hash"))
             .roles("USER").build(),normalized(email)).stream().findFirst()

@@ -9,10 +9,10 @@ export async function request(
       signal,
       credentials: 'same-origin',
       headers: {
-        ...(body ? { 'Content-Type': body instanceof URLSearchParams ? 'application/x-www-form-urlencoded' : 'application/json' } : {}),
+        ...(body && !(body instanceof FormData) ? { 'Content-Type': body instanceof URLSearchParams ? 'application/x-www-form-urlencoded' : 'application/json' } : {}),
         ...(csrf ? { 'X-CSRF-TOKEN': csrf } : {}),
       },
-      body: body instanceof URLSearchParams ? body : body ? JSON.stringify(body) : undefined,
+      body: body instanceof FormData || body instanceof URLSearchParams ? body : body ? JSON.stringify(body) : undefined,
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error
