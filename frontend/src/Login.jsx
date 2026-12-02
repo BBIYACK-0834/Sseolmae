@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { request } from './api'
-import AuthLayout, { SignupComplete, SignupGuide } from './AuthLayout'
-
-const providers = [['google', '구글', 'G'], ['kakao', '카카오', 'K'], ['naver', '네이버', 'N']]
+import AuthLayout, { SignupComplete, SignupGuide, SocialLogin } from './AuthLayout'
 
 export default function Login({ session, signup = false }) {
   const [step, setStep] = useState(0)
@@ -38,16 +36,16 @@ export default function Login({ session, signup = false }) {
   }
 
   const form = (
-    <form className="auth-card" onSubmit={submit} aria-labelledby="auth-form-title">
-      <h2 id="auth-form-title" tabIndex={-1}>{signup ? '계정 정보' : '기본 로그인'}</h2>
+    <form className={signup ? 'auth-card' : 'auth-card auth-login-card'} onSubmit={submit} aria-labelledby={signup ? 'auth-form-title' : 'auth-title'}>
+      {signup ? <h2 id="auth-form-title" tabIndex={-1}>계정 정보</h2> : <h1 id="auth-title">로그인</h1>}
       <fieldset disabled={busy}>
         <label>
           {signup ? '이메일' : '이메일 또는 개발자 아이디'}
-          <input type={signup ? 'email' : 'text'} name="email" autoComplete="username" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} />
+          <input type={signup ? 'email' : 'text'} name="email" autoComplete="username" placeholder={signup ? undefined : '이메일 또는 아이디 입력'} required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} />
         </label>
         <label>
           비밀번호
-          <input type="password" name="password" autoComplete={signup ? 'new-password' : 'current-password'} aria-describedby={signup ? 'auth-password-hint' : undefined} required minLength={signup ? 10 : undefined} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
+          <input type="password" name="password" autoComplete={signup ? 'new-password' : 'current-password'} placeholder={signup ? undefined : '비밀번호 입력'} aria-describedby={signup ? 'auth-password-hint' : undefined} required minLength={signup ? 10 : undefined} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
         </label>
         {signup && (
           <>
@@ -65,10 +63,12 @@ export default function Login({ session, signup = false }) {
             <button type="submit" className="auth-primary">{busy ? '처리 중…' : '가입하기'}</button>
           </div>
         ) : (
-          <button type="submit" className="auth-primary">{busy ? '처리 중…' : '로그인'}</button>
+          <>
+            <a className="auth-switch" href="#signup">이메일 회원가입</a>
+            <button type="submit" className="auth-login-submit">{busy ? '처리 중…' : '로그인'}</button>
+          </>
         )}
       </fieldset>
-      {!signup && <a className="auth-switch" href="#signup">이메일 회원가입</a>}
     </form>
   )
 
@@ -80,23 +80,8 @@ export default function Login({ session, signup = false }) {
 
   return (
     <AuthLayout>
-      <div className="auth-login-grid">
-        {form}
-        <section className="auth-card" aria-labelledby="social-auth-title">
-          <h2 id="social-auth-title">소셜 로그인</h2>
-          <div className="auth-providers">
-            {providers.map(([id, name, mark]) => {
-              const text = <><span aria-hidden="true">{mark}</span>{name}로 계속하기</>
-              const className = `auth-provider ${id}`
-              return session.oauthProviders?.includes(id) ? (
-                <a key={id} className={className} href={'/oauth2/authorization/' + id}>{text}</a>
-              ) : (
-                <button key={id} className={className} type="button" disabled>{text}<small>준비 중</small></button>
-              )
-            })}
-          </div>
-        </section>
-      </div>
+      {form}
+      <SocialLogin enabled={session.oauthProviders ?? []} />
     </AuthLayout>
   )
 }

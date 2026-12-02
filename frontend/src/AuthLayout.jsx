@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { PolicyLink } from './SiteFooter'
 
 const signupSteps = ['이용 안내', '계정 정보', '가입 완료']
+const providers = [['naver', '네이버', 'N'], ['kakao', '카카오', 'K'], ['google', '구글', 'G']]
 
 export default function AuthLayout({ step, children }) {
   const isSignup = step !== undefined
@@ -14,10 +15,12 @@ export default function AuthLayout({ step, children }) {
   }, [step])
 
   return (
-    <section className="auth-layout" aria-labelledby="auth-title">
-      <header id="auth-hero" className="auth-banner">
-        <h1 id="auth-title">{isSignup ? '회원가입' : '로그인'}</h1>
-      </header>
+    <section className={isSignup ? 'auth-layout' : 'auth-layout auth-layout-login'} aria-labelledby="auth-title">
+      {isSignup && (
+        <header id="auth-hero" className="auth-banner">
+          <h1 id="auth-title">회원가입</h1>
+        </header>
+      )}
       <div ref={content} className={isSignup ? 'auth-body auth-body-signup' : 'auth-body'}>
         {isSignup && (
           <ol className="auth-progress" aria-label="회원가입 진행 단계">
@@ -30,6 +33,26 @@ export default function AuthLayout({ step, children }) {
         )}
         {children}
       </div>
+    </section>
+  )
+}
+
+export function SocialLogin({ enabled, children }) {
+  return (
+    <section className="auth-social" aria-labelledby="social-auth-title">
+      <h2 id="social-auth-title">SNS 간편 로그인</h2>
+      <div className="auth-providers">
+        {providers.map(([id, name, mark]) => {
+          const content = <><span aria-hidden="true">{mark}</span>{name}로 로그인</>
+          const className = `auth-provider ${id}`
+          return enabled?.includes(id) ? (
+            <a key={id} className={className} href={'/oauth2/authorization/' + id}>{content}</a>
+          ) : (
+            <button key={id} className={className} type="button" disabled>{content}{enabled && <small>준비 중</small>}</button>
+          )
+        })}
+      </div>
+      {children}
     </section>
   )
 }

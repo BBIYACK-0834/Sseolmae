@@ -83,7 +83,7 @@ function Dropdown({ id, label, openMenu, setOpenMenu, wide = false, children }) 
   )
 }
 
-export default function SiteHeader({ session, route, logout, heroId }) {
+export default function SiteHeader({ session, route, logout, heroId, dark }) {
   const [openMenu, setOpenMenu] = useState(null)
   const header = useRef(null)
   useLayoutEffect(() => {
@@ -137,7 +137,7 @@ export default function SiteHeader({ session, route, logout, heroId }) {
 
   const dropdown = { openMenu, setOpenMenu }
   return (
-    <header ref={header} className="site-header">
+    <header ref={header} className={dark ? 'site-header site-header-dark' : 'site-header'}>
       <div className="wrap navbar">
         <a className="wordmark" href="#home">
           <span className="mark" aria-hidden="true">✳</span> 별빛터널 <small lang="en">STARLIGHT TUNNEL</small>

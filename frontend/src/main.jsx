@@ -58,7 +58,8 @@ function App() {
   const accountPage = ['login', 'signup', 'login-after-signup'].includes(route)
   const loginFailed = new URLSearchParams(location.search).get('login') === 'failed'
   const bookingHero = bookingPage && session?.userId && !paymentPage
-  const authHero = session && !session.userId && (accountPage || needsBookingLogin || paymentPage || route === 'mine')
+  const authHero = session && !session.userId && route === 'signup'
+  const loginPage = !session?.userId && (accountPage && route !== 'signup' || needsBookingLogin || paymentPage || route === 'mine')
   const heroId = error || loginFailed ? null : home ? 'home-hero' : bookingHero ? 'booking-hero' : authHero ? 'auth-hero' : null
   useEffect(() => {
     const sync = () => setRoute(section())
@@ -138,7 +139,7 @@ function App() {
       >
         본문 바로가기
       </a>
-      <SiteHeader session={session} route={route} logout={logout} heroId={heroId} />
+      <SiteHeader session={session} route={route} logout={logout} heroId={heroId} dark={loginPage} />
       <main id="content" className={heroId ? heroId + '-page' : undefined} tabIndex={-1} ref={content}>
         {(error || loginFailed) && (
           <p className="notice wrap" role="alert">
