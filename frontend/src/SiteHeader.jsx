@@ -140,7 +140,7 @@ export default function SiteHeader({ session, route, logout, overHero }) {
     <header ref={header} className="site-header">
       <div className="wrap navbar">
         <a className="wordmark" href="#home">
-          <span className="mark" aria-hidden="true">✳</span> 설매 <small>SEOLMAE</small>
+          <span className="mark" aria-hidden="true">✳</span> 별빛터널 <small lang="en">STARLIGHT TUNNEL</small>
         </a>
         <nav aria-label="주 메뉴">
           <div className="nav-primary">

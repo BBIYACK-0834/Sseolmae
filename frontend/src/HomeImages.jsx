@@ -57,7 +57,7 @@ export function HomeHero() {
     request('/home-images', { signal: controller.signal })
       .then(ids => {
         if (Array.isArray(ids)) setUploads(ids.map((id, index) => ({
-          src: '/api/home-images/' + id, title: '설매 풍경 ' + (index + 1),
+          src: '/api/home-images/' + id, title: '별빛터널 풍경 ' + (index + 1),
         })))
       })
       .catch(() => {})
@@ -95,7 +95,7 @@ export function HomeHero() {
 
   const neighbors = new Set([index, selection.previous % total, (index + 1) % total, (index + total - 1) % total])
   return (
-    <section id="home-hero" className="hero" aria-label="설매 둘러보기">
+    <section id="home-hero" className="hero" aria-label="별빛터널 둘러보기">
       <div className="hero-media" aria-hidden="true">
         {scenes.map((scene, i) => neighbors.has(i) && (
           <img

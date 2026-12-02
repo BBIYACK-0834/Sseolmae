@@ -35,7 +35,7 @@ export default function SiteFooter({ children }) {
     <footer>
       <div className="wrap footer-inner">
         <div>
-          <strong>설매 <span lang="en">SEOLMAE</span></strong>
+          <strong>별빛터널 <span lang="en">STARLIGHT TUNNEL</span></strong>
           <p>미디어아트 전시 · 눈썰매장</p>
           {children}
         </div>

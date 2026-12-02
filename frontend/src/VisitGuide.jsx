@@ -34,7 +34,7 @@ function FacilityShowcase() {
   const advance = offset => setIndex(current => (current + offset + featuredFacilities.length) % featuredFacilities.length)
 
   return (
-    <section className="facility-showcase" aria-label="설매 주요 시설">
+    <section className="facility-showcase" aria-label="별빛터널 주요 시설">
       <div className="facility-showcase-intro" aria-live="polite" aria-atomic="true">
         <h1>{facility.name}</h1>
         <p>{facility.detail}</p>
