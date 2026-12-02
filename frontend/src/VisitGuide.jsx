@@ -15,31 +15,9 @@ const otherFacilities = [
 ]
 export const facilityPages = [...facilities, ...otherFacilities]
 export const guideRoutes = ['experiences', 'directions', ...facilityPages.map(({ id }) => id)]
-const guideTabs = [
-  ['facility-map', '시설 안내도'],
-  ['visit', '이용 안내'],
-  ['fees', '이용 금액'],
-]
-export const homeGuideRoutes = guideTabs.map(([id]) => id)
+export const homeGuideRoutes = ['facility-map', 'visit', 'fees']
 const featuredFacilities = facilities.filter(({ scene }) => scene !== undefined)
 const won = value => value.toLocaleString('ko-KR') + '원'
-
-export function GuideTabs({ route }) {
-  const activeTab = homeGuideRoutes.includes(route) ? route : route === 'directions' ? 'visit' : 'facility-map'
-
-  function keepCurrentTab(event) {
-    if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) event.preventDefault()
-  }
-
-  return (
-    <nav className="guide-tabs" aria-label="시설 및 이용 안내 메뉴">
-      {guideTabs.map(([id, label]) => (
-        <a key={id} href={'#' + id} aria-current={id === activeTab ? 'page' : undefined}
-          onClick={route === id || (route === 'home' && id === 'facility-map') ? keepCurrentTab : undefined}>{label}</a>
-      ))}
-    </nav>
-  )
-}
 
 function GuideIntro({ id, title, description }) {
   return (
@@ -79,7 +57,7 @@ function FacilityShowcase() {
 
 export function FacilityMap() {
   return (
-    <section id="guide-map" className="facility-map-section" aria-labelledby="map-title">
+    <section id="facility-map" className="facility-map-section" aria-labelledby="map-title">
       <GuideIntro id="map-title" title="시설 안내도" description="지도에서 시설 이름을 누르면 상세 안내를 볼 수 있어요." />
       <div className="wrap facility-map">
         <img className="map-drawing" src="/art/facility-map.webp" alt="" width="1536" height="1024" loading="lazy" />
@@ -113,9 +91,9 @@ function DetailBackLink() {
   )
 }
 
-export function OperatingGuide() {
+export function OperatingGuide({ demo }) {
   return (
-    <section className="wrap guide-data" aria-labelledby="use-guide-heading">
+    <section id="visit" className="wrap guide-data" aria-labelledby="use-guide-heading">
       <div className="guide-data-title">
         <h2 id="use-guide-heading" data-guide-heading tabIndex={-1}>이용 안내</h2>
       </div>
@@ -126,11 +104,12 @@ export function OperatingGuide() {
           <tr><th scope="row">오시는 길</th><td><a className="text-link" href="#directions">위치 및 주차 안내</a></td></tr>
         </tbody>
       </table>
+      <FeeGuide demo={demo} />
     </section>
   )
 }
 
-export function FeeGuide({ demo }) {
+function FeeGuide({ demo }) {
   const [prices, setPrices] = useState(null)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
@@ -142,9 +121,9 @@ export function FeeGuide({ demo }) {
   }, [])
 
   return (
-    <section className="wrap guide-data" aria-labelledby="fee-guide-heading">
+    <section id="fees" className="guide-fees" aria-labelledby="fee-guide-heading">
       <div className="guide-data-title">
-        <h2 id="fee-guide-heading" data-guide-heading tabIndex={-1}>이용 금액</h2>
+        <h3 id="fee-guide-heading" data-guide-heading tabIndex={-1}>이용 금액</h3>
         {demo && <span>시연용 요금</span>}
       </div>
       <table className="guide-table" aria-labelledby="fee-guide-heading">

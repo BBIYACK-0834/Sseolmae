@@ -1,12 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { facilityPages, homeGuideRoutes } from './VisitGuide'
+import { facilityPages } from './VisitGuide'
 
 const facilityGroups = [
   { title: '시설 안내', links: [['facility-map', '시설 안내도'], ['experiences', '시설 소개'], ...facilityPages.map(({ id }) => id)] },
 ]
 
 const visitGroups = [
-  { title: '운영 및 요금', links: [['visit', '이용 안내'], ['fees', '이용 금액']] },
+  { title: '운영 및 요금', links: [['visit', '이용 안내']] },
   { title: '교통 및 주차', links: [['directions', '오시는 길'], 'parking'] },
 ]
 
@@ -23,11 +23,7 @@ function MenuColumns({ groups, route }) {
                 : link
               return (
                 <li key={id}>
-                  <a href={'#' + id} aria-current={route === id ? 'page' : undefined} onClick={() => {
-                    if (route === id && homeGuideRoutes.includes(id)) {
-                      document.getElementById('home-guide')?.scrollIntoView({ behavior: 'instant' })
-                    }
-                  }}>{name}</a>
+                  <a href={'#' + id} aria-current={route === id ? 'page' : undefined}>{name}</a>
                 </li>
               )
             })}

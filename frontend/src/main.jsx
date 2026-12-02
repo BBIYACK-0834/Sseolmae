@@ -1,6 +1,6 @@
 import { HomeHero } from './HomeImages'
 import SiteHeader from './SiteHeader'
-import VisitGuide, { FacilityMap, FeeGuide, GuideTabs, OperatingGuide, guideRoutes, homeGuideRoutes } from './VisitGuide'
+import VisitGuide, { FacilityMap, OperatingGuide, guideRoutes, homeGuideRoutes } from './VisitGuide'
 import Staff from './Staff'
 import Login from './Login'
 import { createRoot } from 'react-dom/client'
@@ -61,7 +61,7 @@ function App() {
   }, [])
   useLayoutEffect(() => {
     if (inpageGuide) {
-      const guide = document.getElementById('home-guide')
+      const guide = document.getElementById(route)
       if (!guide?.contains(document.activeElement)) guide?.querySelector('[data-guide-heading]')?.focus({ preventScroll: true })
       guide?.scrollIntoView({ behavior: 'instant' })
       return
@@ -116,15 +116,12 @@ function App() {
           <>
             <HomeHero />
             <div id="home-guide">
-              <GuideTabs route={route} />
-              {route === 'visit' ? <OperatingGuide /> : route === 'fees' ? <FeeGuide demo={session?.demoCheckout} /> : <FacilityMap />}
+              <FacilityMap />
+              <OperatingGuide demo={session?.demoCheckout} />
             </div>
           </>
         ) : guidePage ? (
-          <>
-            <GuideTabs route={route} />
-            <VisitGuide key={route} route={route} />
-          </>
+          <VisitGuide key={route} route={route} />
         ) : (
           <div className="wrap inside">
             {!session ? (

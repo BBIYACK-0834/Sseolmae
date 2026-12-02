@@ -680,30 +680,6 @@ footer a:hover { text-decoration: underline; }
 .auth-panel .auth-switch {display:block;text-align:center;margin:10px 0;}
 
 
-.guide-tabs {
-  position: sticky;
-  top: var(--site-header-height, var(--header-height));
-  z-index: 3;
-  display: flex;
-  justify-content: center;
-  gap: clamp(6px, 4vw, 80px);
-  padding: 10px clamp(8px, 2vw, 18px);
-  background: white;
-  box-shadow: 0 8px 20px #1c242809;
-}
-.guide-tabs a {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  padding: 8px 10px;
-  color: var(--navy);
-  font-weight: 550;
-  white-space: nowrap;
-}
-.guide-tabs a:hover,
-.guide-tabs a[aria-current] { color: var(--accent-hover); }
-.guide-tabs a[aria-current] { font-weight: 750; }
-#home-guide { min-height: calc(100svh - var(--site-header-height, var(--header-height))); }
 .guide-intro {
   display: grid;
   justify-items: center;
@@ -854,7 +830,11 @@ footer a:hover { text-decoration: underline; }
   border-radius: 4px;
 }
 .facility-detail p { margin-block: 14px; }
-.guide-data { padding-block: clamp(32px, 5vw, 72px) clamp(44px, 7vw, 96px); }
+.guide-data { padding-block: clamp(12px, 2.5vw, 36px) clamp(44px, 7vw, 96px); }
+.guide-fees {
+  margin-block-start: clamp(38px, 6vw, 78px);
+  scroll-margin-block-start: 24px;
+}
 .guide-data-title {
   position: relative;
   display: flex;
@@ -872,7 +852,9 @@ footer a:hover { text-decoration: underline; }
   height: 3px;
   background: var(--navy);
 }
-.guide-data-title h2 { font-size: clamp(28px, 3.5vw, 44px); line-height: 1.2; letter-spacing: -0.04em; }
+.guide-data-title :is(h2, h3) { line-height: 1.2; letter-spacing: -0.04em; }
+.guide-data-title h2 { font-size: clamp(28px, 3.5vw, 44px); }
+.guide-data-title h3 { font-size: clamp(23px, 2.8vw, 34px); }
 .guide-data-title span { color: var(--muted); font-size: .875rem; }
 .guide-table {
   width: 100%;
