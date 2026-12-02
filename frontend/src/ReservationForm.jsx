@@ -311,7 +311,7 @@ export default function ReservationForm({ session, initialType }) {
   }
 
   return (
-    <section className="booking-layout">
+    <section id="booking-hero" className="booking-layout">
       <form className="panel package-booking" aria-label="시설 예약" onSubmit={submit}>
         {error && <p role="alert" className="notice">{error}</p>}
         {review && canReview ? (
@@ -325,16 +325,12 @@ export default function ReservationForm({ session, initialType }) {
             </dl>
             <p className="checkout-policy"><PolicyLink policy="refund" /></p>
             {session.demoCheckout && <p className="notice">테스트 결제입니다. 실제로 청구되거나 현장 입장권이 발급되지 않습니다.</p>}
-            {session.userId && !session.demoCheckout && !session.clientKey && <p className="notice">결제 서비스 준비 중입니다.</p>}
+            {!session.demoCheckout && !session.clientKey && <p className="notice">결제 서비스 준비 중입니다.</p>}
             <div className="actions">
               <button type="button" className="quiet" disabled={busy} onClick={() => setReview(false)}>선택 수정</button>
-              {session.userId ? (
-                <button disabled={busy || (!session.demoCheckout && !session.clientKey)}>
-                  {busy ? '예약 처리 중…' : session.demoCheckout ? '테스트 예약 확정' : '결제하기'}
-                </button>
-              ) : <a className="button" href="#login" onClick={() => {
-                sessionStorage.setItem('booking-draft', JSON.stringify({ day, packageId: offer.id, adults, children }))
-              }}>로그인하고 예매하기</a>}
+              <button disabled={busy || (!session.demoCheckout && !session.clientKey)}>
+                {busy ? '예약 처리 중…' : session.demoCheckout ? '테스트 예약 확정' : '결제하기'}
+              </button>
             </div>
           </section>
         ) : (

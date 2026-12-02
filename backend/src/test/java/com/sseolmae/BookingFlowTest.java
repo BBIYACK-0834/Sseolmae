@@ -70,6 +70,15 @@ class BookingFlowTest {
   }
 
   @Test
+  void onlySignedInVisitorsCanFetchBookingSlots() throws Exception {
+    mvc.perform(get("/api/slots")).andExpect(status().isUnauthorized());
+    mvc.perform(get("/api/slots").with(user("slot-reader")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$").isArray());
+    mvc.perform(get("/api/packages")).andExpect(status().isOk());
+  }
+
+  @Test
   void demoPackageUsesServerPriceAndKeepsPurchasedName() throws Exception {
     when(checkoutMode.demo()).thenReturn(true);
     UUID offer = UUID.randomUUID();

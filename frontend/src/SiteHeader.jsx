@@ -83,7 +83,7 @@ function Dropdown({ id, label, openMenu, setOpenMenu, wide = false, children }) 
   )
 }
 
-export default function SiteHeader({ session, route, logout, overHero }) {
+export default function SiteHeader({ session, route, logout, heroId }) {
   const [openMenu, setOpenMenu] = useState(null)
   const header = useRef(null)
   useLayoutEffect(() => {
@@ -99,8 +99,8 @@ export default function SiteHeader({ session, route, logout, overHero }) {
     }
   }, [])
   useLayoutEffect(() => {
-    if (!overHero) return
-    const hero = document.getElementById('home-hero')
+    if (!heroId) return
+    const hero = document.getElementById(heroId)
     if (!hero) return
 
     const element = header.current
@@ -124,7 +124,7 @@ export default function SiteHeader({ session, route, logout, overHero }) {
       window.removeEventListener('scroll', sync)
       element.style.removeProperty('--header-progress')
     }
-  }, [overHero])
+  }, [heroId, route])
   useEffect(() => setOpenMenu(null), [route])
   useEffect(() => {
     if (!openMenu) return

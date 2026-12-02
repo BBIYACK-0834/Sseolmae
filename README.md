@@ -13,7 +13,7 @@ Figma에서 [로그인](https://www.figma.com/design/tXGsN96m8NMhqJzDSGVx4t/?nod
 | 홈·방문 안내 | 별빛동굴·사계절 썰매장 슬라이드, 고정 상단 메뉴, 시설 안내도와 이용 안내. 주소·주차 문구는 프론트 빌드 환경변수 VITE_VISIT_ADDRESS에 입력 |
 | 공지사항 | 비회원 포함 목록·상세 조회. 관리자 계정에서만 제목과 본문을 게시할 수 있으며 공지는 DB에 저장됩니다. |
 | 회원 | 이메일 회원가입, 비밀번호 확인, 기본 로그인·로그아웃, 구글·카카오·네이버 로그인, 세션 만료 처리 |
-| 이용권 예매 | 한국 시간 월간 달력에서 오늘 이후 날짜 선택, 패키지·성인/어린이 선택, 합계와 결제 확인. 해당 날짜에 판매 중인 패키지만 예매할 수 있습니다. |
+| 이용권 예매 | 로그인 후 한국 시간 월간 달력에서 오늘 이후 날짜 선택, 패키지·성인/어린이 선택, 합계와 결제 확인. 비로그인 상태에서 예약 메뉴나 주소로 들어가면 로그인 화면으로 이동합니다. |
 | 결제 | 카드 결제창, 서버 승인, 주문 소유자·금액 검증, 중복 요청 처리, 불확실한 결제 추적 |
 | 내 예약 | 주문별 일정·인원·금액·상태·예약번호, 결제 대기 건 재결제·취소, 승인 재확인, 시작 전 전액 환불, 환불 결과와 입장 상태 |
 | 운영 관리 | 미래 회차 생성, 성인·어린이 단가·정원 변경, 판매 중지·재개, 예약번호 조회, 당일 일행 전체 입장 |
@@ -112,11 +112,11 @@ npm run setup && npm test && npm run dev
 ### 4. 두 번째 터미널에서 접속 확인
 
 ```bash
-curl -fsS http://localhost:8080/api/slots
-curl -fsS http://localhost:5173/api/slots
+curl -fsS http://localhost:8080/api/session
+curl -fsS http://localhost:5173/api/session
 ```
 
-두 요청 모두 회차 JSON 배열이 나오면 백엔드와 프론트 프록시가 연결된 상태입니다. 로컬 PC에서는 http://localhost:5173 을 엽니다. Codespaces에서는 다음 명령이 출력한 **5173 HTTPS 주소**를 같은 GitHub 계정으로 로그인한 브라우저에서 엽니다.
+두 요청 모두 세션 JSON이 나오면 백엔드와 프론트 프록시가 연결된 상태입니다. 로컬 PC에서는 http://localhost:5173 을 엽니다. Codespaces에서는 다음 명령이 출력한 **5173 HTTPS 주소**를 같은 GitHub 계정으로 로그인한 브라우저에서 엽니다.
 
 ```bash
 printf 'https://%s-5173.%s\n' "$CODESPACE_NAME" "${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
@@ -190,7 +190,8 @@ Codespaces 비밀 값은 GitHub Codespaces secrets에서 저장소 접근을 허
 | GET | /api/session | 로그인 상태, CSRF 토큰, 공개 결제 설정 |
 | GET | /api/notices, /api/notices/{id} | 공개 공지 목록·상세. 목록의 page는 0부터 시작 |
 | POST | /api/staff/notices | 관리자 공지 등록. title, body와 세션 CSRF 토큰 필요 |
-| GET | /api/experiences, /api/slots, /api/packages | 체험, 판매 회차·잔여석, 판매 패키지 및 가격 조회 |
+| GET | /api/experiences, /api/packages | 체험, 판매 패키지 및 가격 공개 조회 |
+| GET | /api/slots | 로그인 후 판매 회차·잔여석 조회 |
 | GET / POST / PUT | /api/staff/packages, /api/staff/packages/{id} | 운영자 패키지 조회·등록·수정 |
 | POST | /api/reservations | 로그인 회원의 좌석 확보. slotId, requestId(UUID), adults, children |
 | GET | /api/reservations, /api/reservations/{id} | 내 예약 목록·상세 |

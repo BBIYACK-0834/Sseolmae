@@ -697,7 +697,7 @@ footer a:hover { text-decoration: underline; }
   --booking-gold: #e4c99b;
   --booking-line: #e3f0f02b;
   display: block;
-  background: linear-gradient(180deg, #07121a45, #08151b9c 62%, #081319e8),
+  background: linear-gradient(180deg, #07121aab, #07121a38 28%, #08151b9c 68%, #081319e8),
     #09161e url('/art/starlight-cave.webp') center / cover no-repeat;
   color: var(--booking-ink);
 }
@@ -708,6 +708,11 @@ footer a:hover { text-decoration: underline; }
   padding: clamp(30px, 7vh, 74px) 0;
   border: 0;
   background: transparent;
+}
+.booking-hero-page > .inside { margin-block-start: calc(-1 * var(--site-header-height, var(--header-height))); }
+.booking-hero-page .package-booking {
+  min-height: 100svh;
+  padding-block-start: calc(var(--site-header-height, var(--header-height)) + clamp(30px, 7vh, 74px));
 }
 .package-booking fieldset { margin: 0; }
 .package-booking :focus-visible { outline-color: var(--booking-gold); }
@@ -823,21 +828,6 @@ footer a:hover { text-decoration: underline; }
 .auth-panel .auth-switch {display:block;text-align:center;margin:10px 0;}
 
 
-.guide-intro {
-  display: grid;
-  justify-items: center;
-  gap: 15px;
-  padding-block: clamp(46px, 7vw, 104px) clamp(36px, 5vw, 76px);
-  text-align: center;
-  word-break: keep-all;
-}
-.guide-intro h2 {
-  font-size: clamp(30px, 4vw, 52px);
-  font-weight: 780;
-  letter-spacing: -0.045em;
-  line-height: 1.2;
-}
-.guide-intro p { max-width: 40rem; color: var(--muted); }
 .guide-content {
   width: min(calc(100% - 32px), 1040px);
 }
@@ -897,10 +887,11 @@ footer a:hover { text-decoration: underline; }
 }
 .facility-photo-controls :is(button, a):hover { color: var(--accent); }
 .facility-photo-controls :focus-visible { outline-offset: -3px; }
-.facility-map-section { padding-block-end: clamp(40px, 7vw, 96px); }
+.facility-map-section { padding-block: clamp(40px, 7vw, 96px); }
 .facility-map {
   position: relative;
-  width: min(calc(100% - 32px), 1120px);
+  width: min(100%, 1120px);
+  margin-inline: auto;
   border-radius: 12px;
   background: #f7f5ea;
   overflow: hidden;
@@ -997,7 +988,7 @@ footer a:hover { text-decoration: underline; }
 }
 .guide-data-title :is(h2, h3) { line-height: 1.2; letter-spacing: -0.04em; }
 .guide-data-title h2 { font-size: clamp(28px, 3.5vw, 44px); }
-.guide-data-title h3 { font-size: clamp(23px, 2.8vw, 34px); }
+.guide-data-title h3, .facility-map-section .guide-data-title h2 { font-size: clamp(23px, 2.8vw, 34px); }
 .guide-data-title span { color: var(--muted); font-size: .875rem; }
 .guide-table {
   width: 100%;

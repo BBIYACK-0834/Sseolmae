@@ -24,7 +24,7 @@ export default function Login({ session, signup = false }) {
       } else {
         await request('/auth/login', {method:'POST', csrf:session.csrf, body:new URLSearchParams({email:email.trim(),password})})
         const next = sessionStorage.getItem('payment-return') ? 'result' : location.hash === '#mine' ? 'mine' : 'booking'
-        location.replace('/#' + next)
+        history.replaceState(null, '', '/#' + next)
         location.reload()
       }
     } catch(e) { setError(e.message) }

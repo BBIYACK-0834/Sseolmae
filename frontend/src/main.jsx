@@ -15,6 +15,12 @@ import ReservationForm, {
 import './styles.css'
 
 const section = () => location.hash.slice(1) || 'home'
+const bookingTypes = new Map([
+  ['booking', null],
+  ['booking-media-art', 'MEDIA_ART'],
+  ['booking-snow-sled', 'SNOW_SLED'],
+])
+const bookingReturnKey = 'booking-after-login'
 
 function readPaymentReturn() {
   if (location.pathname.startsWith('/payment/')) {
@@ -46,10 +52,18 @@ function App() {
   const home = route === 'home' || inpageGuide
   const guidePage = guideRoutes.includes(route)
   const noticePage = route === 'notices' || route.startsWith('notice-')
+  const bookingPage = bookingTypes.has(route)
+  const needsBookingLogin = bookingPage && session && !session.userId
+  const paymentPage = result && (route === 'result' || route === 'booking')
+  const loginFailed = new URLSearchParams(location.search).get('login') === 'failed'
+  const bookingHero = bookingPage && session?.userId && !paymentPage && !error && !loginFailed
+  const heroId = home && !error && !loginFailed ? 'home-hero' : bookingHero ? 'booking-hero' : null
   useEffect(() => {
     const sync = () => setRoute(section())
     const expire = () => {
-      location.replace('/#login')
+      const current = section()
+      if (bookingTypes.has(current)) sessionStorage.setItem(bookingReturnKey, current)
+      history.replaceState(null, '', '/#login')
       location.reload()
     }
     window.addEventListener('session-expired', expire)
@@ -62,6 +76,22 @@ function App() {
       window.removeEventListener('hashchange', sync)
     }
   }, [])
+  useLayoutEffect(() => {
+    if (needsBookingLogin) {
+      sessionStorage.setItem(bookingReturnKey, route)
+      history.replaceState(null, '', '/#login')
+      setRoute('login')
+      return
+    }
+    if (!session?.userId) return
+    const target = sessionStorage.getItem(bookingReturnKey)
+    sessionStorage.removeItem(bookingReturnKey)
+    if (route === 'booking' && !paymentPage && target !== route && bookingTypes.has(target)) {
+      history.replaceState(null, '', '/#' + target)
+      setRoute(target)
+    }
+  }, [needsBookingLogin, paymentPage, route, session?.userId])
+
   useLayoutEffect(() => {
     if (inpageGuide) {
       const guide = document.getElementById(route)
@@ -87,14 +117,13 @@ function App() {
       await request('/logout', { method: 'POST', csrf: session.csrf })
       sessionStorage.removeItem('payment-return')
       sessionStorage.removeItem('booking-draft')
+      sessionStorage.removeItem(bookingReturnKey)
       location.replace('/#home')
       location.reload()
     } catch (e) {
       setError(e.message)
     }
   }
-  const loginFailed = new URLSearchParams(location.search).get('login') === 'failed'
-
   return (
     <>
       <a
@@ -107,8 +136,8 @@ function App() {
       >
         본문 바로가기
       </a>
-      <SiteHeader session={session} route={route} logout={logout} overHero={home && !error && !loginFailed} />
-      <main id="content" tabIndex={-1} ref={content}>
+      <SiteHeader session={session} route={route} logout={logout} heroId={heroId} />
+      <main id="content" className={bookingHero ? 'booking-hero-page' : undefined} tabIndex={-1} ref={content}>
         {(error || loginFailed) && (
           <p className="notice wrap" role="alert">
             {error ||
@@ -135,7 +164,9 @@ function App() {
                   ? '서버 연결을 확인해 주세요.'
                   : '이용 정보를 불러오는 중입니다.'}
               </p>
-            ) : result && (route === 'result' || route === 'booking') ? (
+            ) : needsBookingLogin ? (
+              <Login session={session} />
+            ) : paymentPage ? (
               <PaymentReturn
                 session={session}
                 result={result}
@@ -155,8 +186,10 @@ function App() {
               ) : (
                 <Login key={route} session={session} signup={route === 'signup'} />
               )
+            ) : bookingPage ? (
+              <ReservationForm key={route} session={session} initialType={bookingTypes.get(route)} />
             ) : (
-              <ReservationForm key={route} session={session} initialType={route === 'booking-snow-sled' ? 'SNOW_SLED' : route === 'booking-media-art' ? 'MEDIA_ART' : null} />
+              <p>페이지를 찾을 수 없습니다. <a className="text-link" href="#home">홈으로 돌아가기</a></p>
             )}
           </div>
         )}

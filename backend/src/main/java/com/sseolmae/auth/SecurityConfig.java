@@ -33,7 +33,7 @@ public class SecurityConfig {
     http.authorizeHttpRequests(auth -> auth
         .requestMatchers(org.springframework.http.HttpMethod.GET,
             "/api/home-images", "/api/home-images/*", "/api/packages", "/api/notices", "/api/notices/*").permitAll()
-        .requestMatchers("/api/session", "/api/experiences", "/api/slots", "/api/auth/register", "/error").permitAll()
+        .requestMatchers("/api/session", "/api/experiences", "/api/auth/register", "/error").permitAll()
         .anyRequest().authenticated())
         .exceptionHandling(errors -> errors.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
         .requestCache(cache -> cache.disable())

@@ -19,15 +19,6 @@ export const homeGuideRoutes = ['facility-map', 'visit', 'fees']
 const featuredFacilities = facilities.filter(({ scene }) => scene !== undefined)
 const won = value => value.toLocaleString('ko-KR') + '원'
 
-function GuideIntro({ id, title, description }) {
-  return (
-    <header className="guide-intro wrap">
-      <h2 id={id} data-guide-heading tabIndex={-1}>{title}</h2>
-      <p>{description}</p>
-    </header>
-  )
-}
-
 function FacilityShowcase() {
   const [index, setIndex] = useState(0)
   const facility = featuredFacilities[index]
@@ -57,9 +48,11 @@ function FacilityShowcase() {
 
 export function FacilityMap() {
   return (
-    <section id="facility-map" className="facility-map-section" aria-labelledby="map-title">
-      <GuideIntro id="map-title" title="시설 안내도" description="지도에서 시설 이름을 누르면 상세 안내를 볼 수 있어요." />
-      <div className="wrap facility-map">
+    <section id="facility-map" className="wrap facility-map-section" aria-labelledby="map-title">
+      <header className="guide-data-title">
+        <h2 id="map-title" data-guide-heading tabIndex={-1}>시설 안내도</h2>
+      </header>
+      <div className="facility-map">
         <img className="map-drawing" src="/art/facility-map.webp" alt="" width="1536" height="1024" loading="lazy" />
         {facilities.map(({ id, name, x, y, color, side }) => (
           <a className="map-pin" key={id} href={'#' + id} data-side={side}
