@@ -95,47 +95,49 @@ export function HomeHero({ children }) {
 
   const neighbors = new Set([index, selection.previous % total, (index + 1) % total, (index + total - 1) % total])
   return (
-    <>
-      <section className="hero" aria-label="설매 둘러보기">
-        <div className="hero-media" aria-hidden="true">
-          {scenes.map((scene, i) => neighbors.has(i) && (
-            <img
-              key={scene.src}
-              className={index === i ? 'is-active' : undefined}
-              src={scene.src}
-              alt=""
-              fetchPriority={index === i ? 'high' : 'low'}
-              onError={() => {
-                if (scene.src.startsWith('/api/')) setFailed(current => [...current, scene.src])
-              }}
-            />
-          ))}
-        </div>
-        <div className="wrap hero-copy">
-          <span className="visually-hidden" aria-live={playing ? 'off' : 'polite'}>
-            {scenes[index].title} {index + 1} / {total}
-          </span>
-          {children}
-        </div>
-        {total > 1 && (
+    <section className="hero" aria-label="설매 둘러보기">
+      <div className="hero-media" aria-hidden="true">
+        {scenes.map((scene, i) => neighbors.has(i) && (
+          <img
+            key={scene.src}
+            className={index === i ? 'is-active' : undefined}
+            src={scene.src}
+            alt=""
+            fetchPriority={index === i ? 'high' : 'low'}
+            onError={() => {
+              if (scene.src.startsWith('/api/')) setFailed(current => [...current, scene.src])
+            }}
+          />
+        ))}
+      </div>
+      <div className="wrap hero-copy">
+        <span className="visually-hidden" aria-live={playing ? 'off' : 'polite'}>
+          {scenes[index].title} {index + 1} / {total}
+        </span>
+        {children}
+      </div>
+      {total > 1 && (
+        <>
           <div className="hero-progress" aria-hidden="true">
             <span style={{ width: (100 / total) + '%', left: (index * 100 / total) + '%' }} />
           </div>
-        )}
-        <ExploreButton />
-      </section>
-      {total > 1 && (
-        <div className="wrap banner-controls" role="group" aria-label="사진 슬라이드 조작">
-          <button type="button" aria-label="이전 사진" onClick={() => select(-1)}>‹</button>
-          <button type="button" aria-label="다음 사진" onClick={() => select(1)}>›</button>
-          {!reduceMotion && (
-            <button type="button" aria-label={paused ? '자동 전환 시작' : '자동 전환 일시정지'} onClick={() => setPaused(value => !value)}>
-              <span aria-hidden="true" className={paused ? 'slide-play' : 'slide-pause'} />
+          <div className="banner-controls" role="group" aria-label="사진 슬라이드 조작">
+            <button type="button" aria-label="이전 사진" onClick={() => select(-1)}>
+              <span className="slide-chevron previous" aria-hidden="true" />
             </button>
-          )}
-        </div>
+            <button type="button" aria-label="다음 사진" onClick={() => select(1)}>
+              <span className="slide-chevron" aria-hidden="true" />
+            </button>
+            {!reduceMotion && (
+              <button type="button" aria-label={paused ? '자동 전환 시작' : '자동 전환 일시정지'} onClick={() => setPaused(value => !value)}>
+                <span aria-hidden="true" className={paused ? 'slide-play' : 'slide-pause'} />
+              </button>
+            )}
+          </div>
+        </>
       )}
-    </>
+      <ExploreButton />
+    </section>
   )
 }
 

@@ -125,7 +125,7 @@ function App() {
       >
         본문 바로가기
       </a>
-      <SiteHeader session={session} route={route} logout={logout} home={home && !error && !loginFailed} />
+      <SiteHeader session={session} route={route} logout={logout} />
       <main id="content" tabIndex={-1} ref={content}>
         {(error || loginFailed) && (
           <p className="notice wrap" role="alert">

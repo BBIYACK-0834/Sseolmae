@@ -1,31 +1,63 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { facilityPages } from './VisitGuide'
 
-function Dropdown({ id, label, openMenu, setOpenMenu, children }) {
-  const open = openMenu === id
+const facilityGroups = [
+  { title: '시설 둘러보기', links: [['experiences', '시설 안내도']] },
+  { title: '체험 시설', links: ['media-art', 'snow-sled', 'petting-zoo'] },
+  { title: '편의 시설', links: ['cafe', 'barbecue', 'bungalow', 'parking'] },
+]
+
+const visitGroups = [
+  { title: '운영 및 요금', links: [['visit', '종합 이용 안내']] },
+  { title: '교통 및 주차', links: [['directions', '오시는 길'], 'parking'] },
+]
+
+function MenuColumns({ groups, route }) {
+  return (
+    <div className="nav-columns">
+      {groups.map(({ title, links }) => (
+        <div className="nav-column" key={title}>
+          <strong>{title}</strong>
+          <ul>
+            {links.map(link => {
+              const [id, name] = typeof link === 'string'
+                ? [link, facilityPages.find(page => page.id === link).name]
+                : link
+              return <li key={id}><a href={'#' + id} aria-current={route === id ? 'page' : undefined}>{name}</a></li>
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Dropdown({ id, label, openMenu, setOpenMenu, wide = false, children }) {
+  const open = openMenu?.id === id
   const panelId = useId()
   const trigger = useRef(null)
+  const close = () => setOpenMenu(current => current?.id === id ? null : current)
 
   return (
     <div
-      className="nav-dropdown"
+      className={'nav-dropdown' + (wide ? ' nav-dropdown-wide' : '')}
       onPointerEnter={event => {
-        if (event.pointerType === 'mouse') setOpenMenu(id)
+        if (event.pointerType === 'mouse' && window.matchMedia('(min-width: 781px)').matches) {
+          setOpenMenu(current => current?.id === id ? current : { id, hover: true })
+        }
       }}
       onPointerLeave={event => {
         if (event.pointerType === 'mouse' && !event.currentTarget.querySelector('.nav-panel')?.contains(document.activeElement)) {
-          setOpenMenu(current => current === id ? null : current)
+          setOpenMenu(current => current?.id === id && current.hover ? null : current)
         }
       }}
       onBlur={event => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setOpenMenu(current => current === id ? null : current)
-        }
+        if (!event.currentTarget.contains(event.relatedTarget)) close()
       }}
       onKeyDown={event => {
         if (event.key === 'Escape' && open) {
           event.stopPropagation()
-          setOpenMenu(null)
+          close()
           trigger.current.focus()
         }
       }}
@@ -36,21 +68,22 @@ function Dropdown({ id, label, openMenu, setOpenMenu, children }) {
         className={id === 'account' ? 'account' : 'nav-trigger'}
         aria-expanded={open}
         aria-controls={panelId}
-        onClick={() => setOpenMenu(current => current === id ? null : id)}
+        onClick={() => setOpenMenu(current => current?.id === id && !current.hover ? null : { id, hover: false })}
       >
         {label}
       </button>
-      <div id={panelId} className="nav-panel" hidden={!open} onClick={() => setOpenMenu(null)}>
+      <div id={panelId} className={'nav-panel' + (wide ? ' nav-mega' : '')} hidden={!open} onClick={event => {
+        if (event.target.closest('a, button')) close()
+      }}>
         {children}
       </div>
     </div>
   )
 }
 
-export default function SiteHeader({ session, route, logout, home }) {
+export default function SiteHeader({ session, route, logout }) {
   const [openMenu, setOpenMenu] = useState(null)
   const header = useRef(null)
-  const [atPageTop, setAtPageTop] = useState(() => window.scrollY < 16)
   useLayoutEffect(() => {
     const element = header.current
     const rootStyle = document.documentElement.style
@@ -63,13 +96,6 @@ export default function SiteHeader({ session, route, logout, home }) {
       rootStyle.removeProperty('--site-header-height')
     }
   }, [])
-  useEffect(() => {
-    if (!home) return
-    const sync = () => setAtPageTop(window.scrollY < 16)
-    sync()
-    window.addEventListener('scroll', sync, { passive: true })
-    return () => window.removeEventListener('scroll', sync)
-  }, [home])
   useEffect(() => setOpenMenu(null), [route])
   useEffect(() => {
     if (!openMenu) return
@@ -82,19 +108,17 @@ export default function SiteHeader({ session, route, logout, home }) {
 
   const dropdown = { openMenu, setOpenMenu }
   return (
-    <header ref={header} className={'site-header' + (home && atPageTop && !openMenu ? ' over-hero' : '')}>
+    <header ref={header} className="site-header">
       <div className="wrap navbar">
         <a className="wordmark" href="#home">
           <span className="mark" aria-hidden="true">✳</span> 설매 <small>SEOLMAE</small>
         </a>
         <nav aria-label="주 메뉴">
-          <Dropdown id="facilities" label="시설 안내" {...dropdown}>
-            <a href="#experiences">시설 안내도</a>
-            {facilityPages.map(({ id, name }) => <a key={id} href={'#' + id}>{name}</a>)}
+          <Dropdown id="facilities" label="시설 안내" wide {...dropdown}>
+            <MenuColumns groups={facilityGroups} route={route} />
           </Dropdown>
-          <Dropdown id="visit" label="이용 안내" {...dropdown}>
-            <a href="#visit">종합 이용 안내</a>
-            <a href="#directions">오시는 길</a>
+          <Dropdown id="visit" label="이용 안내" wide {...dropdown}>
+            <MenuColumns groups={visitGroups} route={route} />
           </Dropdown>
           <a className="nav-booking" href="#booking" aria-current={route.startsWith('booking') ? 'page' : undefined}>시설 예약</a>
           {session?.staff && <a href="#staff">운영 관리</a>}
