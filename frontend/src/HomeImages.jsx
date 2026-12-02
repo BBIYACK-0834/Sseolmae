@@ -1,17 +1,136 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { request } from './api'
 
-export function HomeHero({children}) {
-  const [ids,setIds]=useState([]), [index,setIndex]=useState(0)
-  useEffect(()=>{request('/home-images').then(setIds).catch(()=>{})},[])
-  return <section className="hero" style={ids.length?{backgroundImage:`linear-gradient(90deg,#081625c9,transparent 85%),url(/api/home-images/${ids[index]})`}:undefined}>
-    {children}
-    {ids.length>1 && <div className="wrap banner-controls">
-      <button aria-label="이전 사진" onClick={()=>setIndex((index+ids.length-1)%ids.length)}>‹</button>
-      <span aria-live="polite">{index+1} / {ids.length}</span>
-      <button aria-label="다음 사진" onClick={()=>setIndex((index+1)%ids.length)}>›</button>
-    </div>}
-  </section>
+export const defaultScenes = [
+  { src: '/art/starlight-cave.webp', title: '별빛동굴' },
+  { src: '/art/sledding.webp', title: '사계절 썰매장' },
+]
+
+const slideDelay = 6000
+
+function ExploreButton() {
+  const drag = useRef(null)
+  const dragged = useRef(false)
+  const explore = () => document.getElementById('quick-links')?.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  })
+
+  return (
+    <button
+      type="button"
+      className="hero-explore"
+      onPointerDown={event => {
+        if (!event.isPrimary || event.button !== 0) return
+        dragged.current = false
+        drag.current = { id: event.pointerId, y: event.clientY, top: window.scrollY }
+        event.currentTarget.setPointerCapture(event.pointerId)
+      }}
+      onPointerMove={event => {
+        const start = drag.current
+        if (start?.id !== event.pointerId) return
+        const distance = start.y - event.clientY
+        if (Math.abs(distance) > 6) dragged.current = true
+        if (dragged.current) window.scrollTo({ top: start.top + distance, behavior: 'instant' })
+      }}
+      onLostPointerCapture={() => { drag.current = null }}
+      onClick={event => {
+        if (event.detail === 0 || !dragged.current) explore()
+      }}
+    >
+      <span aria-hidden="true">↓</span> 아래로 둘러보기
+    </button>
+  )
+}
+
+export function HomeHero({ children }) {
+  const [uploads, setUploads] = useState([])
+  const [failed, setFailed] = useState([])
+  const [selection, setSelection] = useState({ active: 0, previous: 0 })
+  const [paused, setPaused] = useState(false)
+  const [reduceMotion, setReduceMotion] = useState(false)
+  const [visible, setVisible] = useState(!document.hidden)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    request('/home-images', { signal: controller.signal })
+      .then(ids => {
+        if (Array.isArray(ids)) setUploads(ids.map((id, index) => ({
+          src: '/api/home-images/' + id, title: '설매 풍경 ' + (index + 1),
+        })))
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const syncMotion = () => setReduceMotion(media.matches)
+    const syncVisibility = () => setVisible(!document.hidden)
+    syncMotion()
+    media.addEventListener('change', syncMotion)
+    document.addEventListener('visibilitychange', syncVisibility)
+    return () => {
+      media.removeEventListener('change', syncMotion)
+      document.removeEventListener('visibilitychange', syncVisibility)
+    }
+  }, [])
+
+  const available = uploads.filter(scene => !failed.includes(scene.src))
+  const scenes = available.length ? available : defaultScenes
+  const total = scenes.length
+  const index = selection.active % total
+  const playing = total > 1 && !paused && !reduceMotion && visible
+
+  useEffect(() => {
+    if (!playing) return
+    const timer = window.setTimeout(() => setSelection({ active: (index + 1) % total, previous: index }), slideDelay)
+    return () => window.clearTimeout(timer)
+  }, [index, playing, total])
+
+  function select(offset) {
+    setSelection({ active: (index + offset + total) % total, previous: index })
+  }
+
+  const neighbors = new Set([index, selection.previous % total, (index + 1) % total, (index + total - 1) % total])
+  return (
+    <section className="hero" aria-label="설매 둘러보기">
+      <div className="hero-media" aria-hidden="true">
+        {scenes.map((scene, i) => neighbors.has(i) && (
+          <img
+            key={scene.src}
+            className={index === i ? 'is-active' : undefined}
+            src={scene.src}
+            alt=""
+            fetchPriority={index === i ? 'high' : 'low'}
+            onError={() => {
+              if (scene.src.startsWith('/api/')) setFailed(current => [...current, scene.src])
+            }}
+          />
+        ))}
+      </div>
+      <div className="wrap hero-copy">
+        <p className="hero-caption" aria-live={playing ? 'off' : 'polite'}>
+          {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+          <span>{scenes[index].title}</span>
+        </p>
+        {children}
+        <div className="hero-tools">
+          <ExploreButton />
+          {total > 1 && (
+            <div className="banner-controls" aria-label="사진 슬라이드 조작">
+              <button type="button" aria-label="이전 사진" onClick={() => select(-1)}>‹</button>
+              <button type="button" aria-label="다음 사진" onClick={() => select(1)}>›</button>
+              {!reduceMotion && (
+                <button type="button" aria-label={paused ? '자동 전환 시작' : '자동 전환 일시정지'} onClick={() => setPaused(value => !value)}>
+                  <span aria-hidden="true" className={paused ? 'slide-play' : 'slide-pause'} />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )
 }
 
 export function ImageManager({session}) {

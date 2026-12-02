@@ -6,6 +6,8 @@
   --navy: #122537;
   --ice: #c6f0ea;
   --muted: #526474;
+  --header-height: 76px;
+  scroll-behavior: smooth;
 }
 * {
   box-sizing: border-box;
@@ -49,7 +51,9 @@ a {
   width: min(88%, 1240px);
   margin-inline: auto;
 }
-header {
+.site-header {
+  position: relative;
+  z-index: 5;
   background: #fff;
 }
 .navbar,
@@ -60,9 +64,8 @@ nav,
   align-items: center;
 }
 .navbar {
-  min-height: 76px;
-  gap: 32px;
-  justify-content: space-between;
+  min-height: var(--header-height);
+  gap: clamp(22px, 5vw, 66px);
 }
 .wordmark {
   gap: 10px;
@@ -77,10 +80,55 @@ nav,
   color: #216e75;
   font-size: 29px;
 }
-nav {
-  gap: clamp(15px, 3vw, 48px);
+.navbar nav {
+  gap: clamp(16px, 3vw, 40px);
+  margin-inline-end: auto;
   font-weight: 650;
 }
+.navbar > .nav-dropdown { margin-inline-start: auto; }
+.nav-dropdown {
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+}
+.nav-trigger {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  min-height: 44px;
+}
+.nav-trigger[aria-expanded="true"],
+.navbar nav > a:hover { color: #216e75; }
+.nav-panel {
+  position: absolute;
+  top: 100%;
+  left: -12px;
+  z-index: 6;
+  min-width: max-content;
+  padding: 8px;
+  border: 1px solid #d1dfe3;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 12px 28px #12253720;
+  animation: menu-in 160ms ease-out both;
+}
+.navbar > .nav-dropdown .nav-panel {
+  left: auto;
+  right: 0;
+}
+.nav-panel a,
+.nav-panel button {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  text-align: start;
+  border-radius: 6px;
+  color: var(--navy);
+  background: transparent;
+  font-size: 14px;
+}
+.nav-panel :is(a, button):hover { background: #e5f1ef; }
 .account {
   font-size: 14px;
   padding: 7px 16px;
@@ -90,23 +138,112 @@ nav {
   color: var(--navy);
 }
 .hero {
+  position: relative;
+  isolation: isolate;
   color: white;
-  background:
-    linear-gradient(90deg, #081625c9, transparent 85%),
-    url('/art/winter-light.jpg') center 58% / cover;
+  background: #081625 url('/art/winter-light.jpg') center / cover;
+  display: grid;
+  align-items: end;
+  min-height: calc(100vh - var(--header-height));
+  min-height: calc(100svh - var(--header-height));
 }
-.hero-copy {
-  padding-block: clamp(62px, 8vw, 115px);
+.hero-media,
+.hero-media img,
+.hero::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-.hero p {
-  color: #ceece8;
+.hero-media { z-index: -2; }
+.hero-media img {
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 650ms ease-in-out;
+}
+.hero-media .is-active { opacity: 1; }
+.hero::after {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(180deg, #08162515, #0816252b 40%, #00050adc);
+}
+.hero-copy { padding-block: 56px 28px; }
+.hero-caption {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #e7f6f4;
+  font-size: 15px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.hero-caption span {
+  border-inline-start: 1px solid #e7f6f477;
+  padding-inline-start: 13px;
 }
 .hero h1 {
-  font-size: clamp(46px, 6vw, 88px);
+  font-size: clamp(42px, 6vw, 88px);
   letter-spacing: -0.055em;
-  line-height: 1.15;
-  margin: 20px 0 32px;
+  line-height: 1.08;
+  margin: 16px 0 28px;
+  animation: rise-in 450ms ease-out both;
+}
+.hero .frost {
+  background: white;
+  transition: background-color 160ms ease-out;
+}
+.hero .frost:hover { background: var(--ice); }
+.hero-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 20px;
+}
+.hero-explore {
+  background: transparent;
+  padding: 8px 0;
+  text-align: start;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.hero-explore:active { cursor: grabbing; }
+.hero-explore span { margin-inline-end: 6px; }
+.banner-controls { display: flex; gap: 6px; }
+.banner-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #08162580;
+  border: 1px solid #ffffff70;
+  border-radius: 50%;
+}
+.banner-controls button:hover { background: #122537; }
+.slide-pause {
+  width: 9px;
+  height: 12px;
+  border-inline: 2px solid currentColor;
+}
+.slide-play {
+  border-block: 6px solid transparent;
+  border-inline-start: 9px solid currentColor;
+}
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+[data-reveal].entered { animation: rise-in 420ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+  .nav-panel, .hero h1, [data-reveal].entered { animation: none; }
+  .hero-media img, .hero .frost { transition: none; }
 }
 .button,
 button {
@@ -145,7 +282,8 @@ button:disabled {
   position: relative;
   grid-template-columns: repeat(4, 1fr);
   gap: 0;
-  margin-top: -22px;
+  margin-top: 20px;
+  scroll-margin-top: 20px;
   box-shadow: 0 8px 30px #10233312;
   background: white;
   border-radius: 12px;
@@ -204,21 +342,25 @@ h3 {
   color: #216e75;
 }
 .scene {
+  display: block;
+  width: 100%;
   height: 180px;
+  object-fit: cover;
 }
-.card-0 .scene {
-  background:
-    repeating-linear-gradient(
-      112deg,
-      transparent 0 20px,
-      #d2bbff40 21px 22px,
-      transparent 25px 40px
-    ),
-    linear-gradient(120deg, #251c52, #774bad 50%, #a7eee0);
+.facility-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
 }
-.card-1 .scene {
-  background: url('/art/winter-light.jpg') center 85% / cover;
+.facility-grid article {
+  padding: 22px;
+  border-radius: 14px;
+  background: white;
+  scroll-margin-top: 20px;
 }
+.facility-grid p { color: var(--muted); margin-top: 8px; }
+#directions { scroll-margin-top: 20px; }
 .info-grid {
   grid-template-columns: repeat(3, 1fr);
 }
@@ -317,31 +459,32 @@ footer a {
   font-size: 13px;
   color: var(--ice);
 }
-@media (max-width: 700px) {
+@media (max-width: 780px) {
+  :root { --header-height: 88px; }
   .wrap {
     width: 90%;
   }
   .navbar {
     flex-wrap: wrap;
     gap: 0;
-    min-height: 88px;
-    padding-block: 7px;
+    justify-content: space-between;
   }
   .wordmark {
     font-size: 20px;
   }
-  nav {
+  .navbar nav {
     order: 3;
     width: 100%;
-    justify-content: space-between;
+    gap: clamp(8px, 6vw, 24px);
     font-size: 14px;
   }
   .account {
     padding: 4px 12px;
   }
-  .hero-copy {
-    padding-block: 52px 68px;
-  }
+  .hero-copy { padding-block: 40px 24px; }
+  .hero-explore { font-size: 14px; }
+  .facility-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facility-grid article { padding: 16px; }
   .cards,
   .info-grid,
   .booking-layout {
@@ -419,9 +562,7 @@ footer a {
 .stepper output { min-width:2ch; text-align:center; }
 .guest-row + label,.booking-total { margin:22px 0 14px; }
 .category-page .scene { height:clamp(180px,28vw,360px); }
-@media(max-width:700px){ .navbar nav { gap:4px; font-size:clamp(11px,3vw,14px); } }
 
 .auth-links {display:flex; align-items:center; gap:12px; font-size:14px;}
 .auth-panel .auth-switch {display:block;text-align:center;margin:10px 0;}
 
-.banner-controls {display:flex;align-items:center;gap:12px;padding-bottom:18px;}

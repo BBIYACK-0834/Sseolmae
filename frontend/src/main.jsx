@@ -1,8 +1,9 @@
-import { HomeHero } from './HomeImages'
+import { defaultScenes, HomeHero } from './HomeImages'
+import SiteHeader, { extraFacilities } from './SiteHeader'
 import Staff from './Staff'
 import Login from './Login'
 import { createRoot } from 'react-dom/client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { request } from './api'
 import ReservationForm, {
   MyBookings,
@@ -10,17 +11,11 @@ import ReservationForm, {
 } from './ReservationForm'
 import './styles.css'
 
-const navigation = [
-  ['media-art', '미디어아트'],
-  ['snow-sled', '눈썰매장'],
-  ['visit', '방문 안내'],
-  ['booking', '이용권 예매'],
-  ['mine', '내 예약'],
-]
 const features = [
-  ['media-art', '미디어아트', '빛과 영상, 소리가 만드는 실내 전시.'],
-  ['snow-sled', '눈썰매장', '눈 위를 달리는 겨울 야외 체험.'],
+  ['media-art', '별빛동굴(미디어아트)', '빛과 영상, 소리가 만드는 실내 전시.'],
+  ['snow-sled', '사계절 썰매장', '썰매를 타고 내려오는 야외 체험.'],
 ]
+const homeAnchors = ['experiences', 'visit', 'directions', ...extraFacilities.map(([id]) => id)]
 const section = () => location.hash.slice(1) || 'home'
 
 function readPaymentReturn() {
@@ -49,6 +44,9 @@ function App() {
   const [session, setSession] = useState(null)
   const [error, setError] = useState('')
   const [catalog, setCatalog] = useState([])
+  const content = useRef(null)
+  const category = features.find(([id]) => id === route)
+  const home = route === 'home' || homeAnchors.includes(route)
   useEffect(() => {
     const sync = () => setRoute(section())
     const expire = () => {
@@ -69,12 +67,35 @@ function App() {
     }
   }, [])
   useEffect(() => {
-    if (route === 'experiences' || route === 'visit')
+    if (homeAnchors.includes(route)) {
       document.getElementById(route)?.scrollIntoView()
-    else window.scrollTo(0, 0)
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
   }, [route])
-  const category = features.find(([id]) => id === route)
-  const home = ['home', 'experiences', 'visit'].includes(route)
+
+  useEffect(() => {
+    if (home || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const transition = content.current?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 220,
+      easing: 'ease-out',
+    })
+    return () => transition?.cancel()
+  }, [home, route])
+
+  useEffect(() => {
+    if (!home) return
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.classList.add('entered')
+        observer.unobserve(entry.target)
+      }
+    }, { threshold: 0.12 })
+    content.current.querySelectorAll('[data-reveal]').forEach(node => observer.observe(node))
+    return () => observer.disconnect()
+  }, [home])
+
   async function logout() {
     try {
       await request('/logout', { method: 'POST', csrf: session.csrf })
@@ -97,34 +118,8 @@ function App() {
       >
         본문 바로가기
       </a>
-      <header>
-        <div className="wrap navbar">
-          <a className="wordmark" href="#home">
-            <span className="mark" aria-hidden="true">
-              ✳
-            </span>{' '}
-            설매 <small>SEOLMAE</small>
-          </a>
-          <nav aria-label="주 메뉴">
-            {navigation.map(([key, name]) => (
-              <a key={key} href={'#' + key}>
-                {name}
-              </a>
-            ))}
-            {session?.staff && <a href="#staff">운영 관리</a>}
-          </nav>
-          {session?.userId ? (
-            <button className="account" onClick={logout}>
-              로그아웃
-            </button>
-          ) : (
-            <div className="auth-links"><a href="#signup">회원가입</a><a className="account" href="#login">
-              로그인
-            </a></div>
-          )}
-        </div>
-      </header>
-      <main id="content" tabIndex={-1}>
+      <SiteHeader session={session} route={route} logout={logout} />
+      <main id="content" tabIndex={-1} ref={content}>
         {(error ||
           new URLSearchParams(location.search).get('login') === 'failed') && (
           <p className="notice wrap" role="alert">
@@ -135,18 +130,12 @@ function App() {
         {home ? (
           <>
             <HomeHero>
-              <div className="wrap hero-copy">
-                <p>미디어아트 전시 · 눈썰매장</p>
-                <h1>
-                  빛 속을 걷고,
-                  <br />눈 위를 달리다.
-                </h1>
-                <a className="button frost" href="#booking">
-                  이용권 예매 <span>↗</span>
-                </a>
-              </div>
+              <h1>빛 속을 걷고,<br />눈 위를 달리다.</h1>
+              <a className="button frost" href="#booking">
+                이용권 예매 <span aria-hidden="true">→</span>
+              </a>
             </HomeHero>
-            <div className="quick wrap">
+            <div id="quick-links" className="quick wrap" data-reveal>
               {[
                 ['booking', '이용권 예매'],
                 ['experiences', '체험 둘러보기'],
@@ -160,15 +149,15 @@ function App() {
               ))}
             </div>
             <section id="experiences" className="wrap block">
-              <h2>두 가지 즐길 거리</h2>
+              <h2 data-reveal>시설 둘러보기</h2>
               <div className="cards">
                 {features.map(([id, fallback, desc], i) => {
                   const item = catalog.find((e) => e.id === id)
                   return (
-                    <article className={'experience card-' + i} key={id}>
-                      <div className="scene" aria-hidden="true" />
+                    <article className={'experience card-' + i} key={id} data-reveal>
+                      <img className="scene" src={defaultScenes[i].src} alt="" loading="lazy" />
                       <div>
-                        <h3>{item?.title || fallback}</h3>
+                        <h3>{fallback}</h3>
                         <p>{item?.description || desc}</p>
                         <a href={'#' + id}>{fallback} 자세히 보기 →</a>
                       </div>
@@ -176,9 +165,17 @@ function App() {
                   )
                 })}
               </div>
+              <div className="facility-grid">
+                {extraFacilities.map(([id, name]) => (
+                  <article key={id} id={id} data-reveal>
+                    <h3>{name}</h3>
+                    <p>상세 이용 안내는 추후 공개됩니다.</p>
+                  </article>
+                ))}
+              </div>
             </section>
             <section id="visit" className="wrap block">
-              <h2>방문 전 확인</h2>
+              <h2 data-reveal>방문 전 확인</h2>
               <div className="info-grid">
                 {[
                   [
@@ -191,7 +188,7 @@ function App() {
                   ],
                   ['오시는 길', import.meta.env.VITE_VISIT_ADDRESS || '시설 주소와 주차 정보는 추후 안내합니다.'],
                 ].map(([s, d]) => (
-                  <article key={s}>
+                  <article key={s} id={s === '오시는 길' ? 'directions' : undefined} data-reveal>
                     <h3>{s}</h3>
                     <p>{d}</p>
                   </article>
@@ -202,7 +199,7 @@ function App() {
         ) : category ? (
           <section className="wrap inside">
             <article className={'experience category-page card-' + features.indexOf(category)}>
-              <div className="scene" aria-hidden="true" />
+              <img className="scene" src={defaultScenes[features.indexOf(category)].src} alt="" />
               <div><h1>{category[1]}</h1><p>{category[2]}</p>
                 <a className="button" href={'#booking-' + category[0]}>{category[1]} 이용권 예매</a>
               </div>
