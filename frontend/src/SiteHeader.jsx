@@ -131,9 +131,7 @@ export default function SiteHeader({ session, route, logout, overHero }) {
             </Dropdown>
           </div>
           {session?.staff && <a className="nav-staff" href="#staff">운영 관리</a>}
-          <a className="nav-booking" href="#booking" aria-current={route.startsWith('booking') ? 'page' : undefined}>
-            <span className="nav-calendar" aria-hidden="true" />시설 예약
-          </a>
+          <a className="nav-booking" href="#booking" aria-current={route.startsWith('booking') ? 'page' : undefined}>시설 예약</a>
         </nav>
         {session?.userId ? (
           <Dropdown id="account" label="마이페이지" {...dropdown}>

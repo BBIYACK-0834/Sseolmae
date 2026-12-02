@@ -44,7 +44,7 @@ function ExploreButton() {
   )
 }
 
-export function HomeHero({ children }) {
+export function HomeHero() {
   const [uploads, setUploads] = useState([])
   const [failed, setFailed] = useState([])
   const [selection, setSelection] = useState({ active: 0, previous: 0 })
@@ -110,12 +110,9 @@ export function HomeHero({ children }) {
           />
         ))}
       </div>
-      <div className="wrap hero-copy">
-        <span className="visually-hidden" aria-live={playing ? 'off' : 'polite'}>
-          {scenes[index].title} {index + 1} / {total}
-        </span>
-        {children}
-      </div>
+      <span className="visually-hidden" aria-live={playing ? 'off' : 'polite'}>
+        {scenes[index].title} {index + 1} / {total}
+      </span>
       {total > 1 && (
         <>
           <div className="hero-progress" aria-hidden="true">

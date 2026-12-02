@@ -135,9 +135,7 @@ function App() {
         )}
         {home ? (
           <>
-            <HomeHero>
-              <a className="button frost" href="#booking">이용권 예매</a>
-            </HomeHero>
+            <HomeHero />
             <VisitGuide route={route} demo={session?.demoCheckout} />
             <ExperienceHighlights />
           </>
