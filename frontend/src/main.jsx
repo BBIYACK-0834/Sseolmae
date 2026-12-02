@@ -1,6 +1,6 @@
 import { HomeHero } from './HomeImages'
 import SiteHeader from './SiteHeader'
-import VisitGuide, { FacilityMap, GuideTabs, OperatingGuide, guideRoutes } from './VisitGuide'
+import VisitGuide, { FacilityMap, FeeGuide, GuideTabs, OperatingGuide, guideRoutes, homeGuideRoutes } from './VisitGuide'
 import Staff from './Staff'
 import Login from './Login'
 import { createRoot } from 'react-dom/client'
@@ -40,7 +40,7 @@ function App() {
   const [session, setSession] = useState(null)
   const [error, setError] = useState('')
   const content = useRef(null)
-  const inpageGuide = route === 'facility-map' || route === 'visit'
+  const inpageGuide = homeGuideRoutes.includes(route)
   const home = route === 'home' || inpageGuide
   const guidePage = guideRoutes.includes(route)
   useEffect(() => {
@@ -117,7 +117,7 @@ function App() {
             <HomeHero />
             <div id="home-guide">
               <GuideTabs route={route} />
-              {route === 'visit' ? <OperatingGuide demo={session?.demoCheckout} /> : <FacilityMap />}
+              {route === 'visit' ? <OperatingGuide /> : route === 'fees' ? <FeeGuide demo={session?.demoCheckout} /> : <FacilityMap />}
             </div>
           </>
         ) : guidePage ? (

@@ -15,11 +15,17 @@ const otherFacilities = [
 ]
 export const facilityPages = [...facilities, ...otherFacilities]
 export const guideRoutes = ['experiences', 'directions', ...facilityPages.map(({ id }) => id)]
+const guideTabs = [
+  ['facility-map', '시설 안내도'],
+  ['visit', '이용 안내'],
+  ['fees', '이용 금액'],
+]
+export const homeGuideRoutes = guideTabs.map(([id]) => id)
 const featuredFacilities = facilities.filter(({ scene }) => scene !== undefined)
 const won = value => value.toLocaleString('ko-KR') + '원'
 
 export function GuideTabs({ route }) {
-  const usingGuide = route === 'visit' || route === 'directions'
+  const activeTab = homeGuideRoutes.includes(route) ? route : route === 'directions' ? 'visit' : 'facility-map'
 
   function keepCurrentTab(event) {
     if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) event.preventDefault()
@@ -27,10 +33,10 @@ export function GuideTabs({ route }) {
 
   return (
     <nav className="guide-tabs" aria-label="시설 및 이용 안내 메뉴">
-      <a href="#facility-map" aria-current={!usingGuide ? 'page' : undefined}
-        onClick={route === 'home' || route === 'facility-map' ? keepCurrentTab : undefined}>시설 안내도</a>
-      <a href="#visit" aria-current={usingGuide ? 'page' : undefined}
-        onClick={route === 'visit' ? keepCurrentTab : undefined}>이용 안내</a>
+      {guideTabs.map(([id, label]) => (
+        <a key={id} href={'#' + id} aria-current={id === activeTab ? 'page' : undefined}
+          onClick={route === id || (route === 'home' && id === 'facility-map') ? keepCurrentTab : undefined}>{label}</a>
+      ))}
     </nav>
   )
 }
@@ -107,38 +113,49 @@ function DetailBackLink() {
   )
 }
 
-export function OperatingGuide({ demo }) {
-  const [prices, setPrices] = useState([])
+export function OperatingGuide() {
+  return (
+    <section className="wrap guide-data" aria-labelledby="use-guide-heading">
+      <div className="guide-data-title">
+        <h2 id="use-guide-heading" data-guide-heading tabIndex={-1}>이용 안내</h2>
+      </div>
+      <table className="guide-table" aria-labelledby="use-guide-heading">
+        <thead><tr><th scope="col">항목</th><th scope="col">안내</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">운영 일정</th><td><a className="text-link" href="#booking">예매 가능 날짜 확인</a></td></tr>
+          <tr><th scope="row">오시는 길</th><td><a className="text-link" href="#directions">위치 및 주차 안내</a></td></tr>
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
+export function FeeGuide({ demo }) {
+  const [prices, setPrices] = useState(null)
+  const [failed, setFailed] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
-    request('/packages', { signal: controller.signal }).then(setPrices).catch(() => {})
+    request('/packages', { signal: controller.signal }).then(setPrices).catch(() => {
+      if (!controller.signal.aborted) setFailed(true)
+    })
     return () => controller.abort()
   }, [])
 
   return (
-    <section aria-labelledby="use-guide-heading">
-      <GuideIntro id="use-guide-heading" title="이용 안내" description="방문 전에 운영 일정과 이용 요금을 확인해 주세요." />
-      <div className="facility-panorama visit-guide-panorama">
-        <img src={defaultScenes[1].src} alt="" width="1536" height="864" loading="lazy" />
+    <section className="wrap guide-data" aria-labelledby="fee-guide-heading">
+      <div className="guide-data-title">
+        <h2 id="fee-guide-heading" data-guide-heading tabIndex={-1}>이용 금액</h2>
+        {demo && <span>시연용 요금</span>}
       </div>
-      <div className="wrap guide-content operating-guide">
-        <article>
-          <h3>운영 시간</h3>
-          <p>운영 시간은 확정 후 안내합니다. 예매 화면에서 운영 날짜와 회차를 확인할 수 있어요.</p>
-          <a className="text-link" href="#booking">예매 가능한 날짜 보기 →</a>
-        </article>
-        <article>
-          <h3>가격표</h3>
-          <p>{demo ? '시연용 패키지별 1인 기준 요금' : '패키지별 1인 기준 요금'}</p>
-          <table>
-            <thead><tr><th scope="col">패키지</th><th scope="col">성인</th><th scope="col">어린이</th></tr></thead>
-            <tbody>{prices.map(offer => <tr key={offer.id}><th scope="row">{offer.name}</th><td>{won(offer.adultPrice)}</td><td>{won(offer.childPrice)}</td></tr>)}
-              {!prices.length && <tr><td colSpan={3}>현재 표시할 요금이 없습니다.</td></tr>}
-            </tbody>
-          </table>
-        </article>
-        <a className="text-link" href="#directions">오시는 길 보기</a>
-      </div>
+      <table className="guide-table" aria-labelledby="fee-guide-heading">
+        <thead><tr><th scope="col">패키지</th><th scope="col">성인</th><th scope="col">어린이</th></tr></thead>
+        <tbody>
+          {prices?.map(offer => <tr key={offer.id}><th scope="row">{offer.name}</th><td>{won(offer.adultPrice)}</td><td>{won(offer.childPrice)}</td></tr>)}
+          {!prices?.length && (
+            <tr><td colSpan={3}>{failed ? '요금을 불러오지 못했습니다.' : prices ? '등록된 요금 없음' : '불러오는 중'}</td></tr>
+          )}
+        </tbody>
+      </table>
     </section>
   )
 }
