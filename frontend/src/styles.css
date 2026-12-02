@@ -698,8 +698,11 @@ footer a:hover { text-decoration: underline; }
 .auth-banner h1 { font-size: clamp(34px, 5vw, 54px); font-weight: 650; letter-spacing: -0.045em; line-height: 1.17; }
 .auth-body { width: min(920px, calc(100% - 36px)); margin-inline: auto; padding-block: clamp(28px, 4vw, 52px) clamp(50px, 7vw, 90px); }
 .auth-body-signup { max-width: 700px; }
-.auth-layout-login { background: white; }
-.auth-layout-login .auth-body { width: min(1120px, calc(100% - 40px)); }
+.auth-layout-login { display: grid; align-content: center; background: white; }
+.auth-layout-login .auth-body {
+  width: min(620px, calc(100% - 36px));
+  padding-block: clamp(28px, 5vh, 54px);
+}
 .auth-card {
   padding: clamp(22px, 4vw, 38px);
   border: 1px solid var(--auth-line);
@@ -713,26 +716,25 @@ footer a:hover { text-decoration: underline; }
 .auth-card input { border-color: var(--auth-line); min-height: 46px; }
 .auth-card input:disabled { background: #f7f8f8; }
 .auth-login-card {
-  padding: clamp(30px, 5vw, 60px) clamp(18px, 7vw, 84px);
+  padding: clamp(24px, 4vw, 36px) clamp(20px, 5vw, 42px);
   border-radius: 4px;
   box-shadow: none;
 }
 .auth-login-card h1 {
-  margin-bottom: clamp(24px, 3.5vw, 40px);
+  margin-bottom: 24px;
   text-align: center;
-  font-size: clamp(26px, 3.2vw, 36px);
+  font-size: clamp(25px, 3vw, 32px);
   line-height: 1.25;
   letter-spacing: -0.04em;
 }
-.auth-login-card fieldset { width: min(100%, 740px); margin-inline: auto; gap: 19px; }
-.auth-login-card input { min-height: 52px; }
+.auth-login-card fieldset { gap: 14px; }
 .auth-login-card input:disabled { background: #fcfcfc; }
 .auth-login-card input::placeholder { color: #667277; }
 .auth-login-submit {
   justify-self: center;
-  width: min(100%, 326px);
-  min-height: 50px;
-  margin-top: 8px;
+  width: min(100%, 240px);
+  min-height: 46px;
+  margin-top: 4px;
   background: #233646;
   color: #fff;
 }
@@ -758,19 +760,19 @@ footer a:hover { text-decoration: underline; }
 .auth-switch { justify-self: end; color: var(--auth-muted); font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; }
 .auth-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 24px; }
 .auth-card fieldset .auth-actions { margin-top: 8px; }
-.auth-social { margin-top: clamp(30px, 5vw, 52px); }
+.auth-social { margin-top: 26px; }
 .auth-social h2 {
   display: flex;
   align-items: center;
   gap: clamp(10px, 3vw, 26px);
-  margin-bottom: 24px;
+  margin-bottom: 16px;
   color: var(--auth-ink);
   font-size: clamp(16px, 1.8vw, 20px);
   font-weight: 720;
   white-space: nowrap;
 }
 .auth-social h2::before, .auth-social h2::after { content: ''; flex: 1; height: 1px; background: var(--auth-line); }
-.auth-providers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(100%, 860px); margin-inline: auto; }
+.auth-providers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .auth-provider {
   display: flex;
   justify-content: center;
@@ -908,7 +910,6 @@ a.auth-provider:hover { filter: brightness(.92); }
   font-variant-numeric: tabular-nums;
 }
 .day-grid button span {
-  position: relative;
   display: grid;
   place-items: center;
   width: min(43px, 100%);
@@ -916,21 +917,11 @@ a.auth-provider:hover { filter: brightness(.92); }
   border: 1px solid transparent;
   border-radius: 50%;
 }
-.day-grid button[data-available] span::after {
-  position: absolute;
-  bottom: 4px;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--booking-gold);
-  content: '';
-}
 .day-grid button[aria-current="date"] span { border-color: #e4c99b8c; }
 .day-grid button:disabled { color: #bfc9cb80; opacity: 1; cursor: default; }
 .day-grid button:enabled:hover span { background: #e4c99b28; color: #fff; }
 .day-grid button:focus-visible { position: relative; z-index: 1; outline-offset: -3px; }
 .day-grid button[aria-pressed="true"] span { background: var(--booking-gold); color: #0c1a21; }
-.day-grid button[aria-pressed="true"] span::after { background: #0c1a21; }
 .booking-availability { margin-top: 16px; padding: 16px 20px; color: var(--booking-muted); }
 .booking-details, .checkout-review { margin-top: 16px; padding: clamp(18px, 3.5vw, 36px); }
 .booking-details h3 { margin: 0 0 12px; }

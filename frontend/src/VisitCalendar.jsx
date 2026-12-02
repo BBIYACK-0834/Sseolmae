@@ -43,7 +43,6 @@ export default function VisitCalendar({ days, selected, onSelect }) {
               type="button"
               key={key}
               disabled={key < today}
-              data-available={available.has(key) || undefined}
               aria-current={key === today ? 'date' : undefined}
               aria-label={`${year}년 ${monthNumber}월 ${day}일 ${weekdays[(offset + i) % 7]}요일${available.has(key) ? ', 예매 가능' : ''}`}
               aria-pressed={selected === key}
