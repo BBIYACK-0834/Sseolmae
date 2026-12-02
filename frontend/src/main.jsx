@@ -1,5 +1,6 @@
-import { defaultScenes, HomeHero } from './HomeImages'
-import SiteHeader, { extraFacilities } from './SiteHeader'
+import { HomeHero } from './HomeImages'
+import SiteHeader from './SiteHeader'
+import VisitGuide, { guideRoutes } from './VisitGuide'
 import Staff from './Staff'
 import Login from './Login'
 import { createRoot } from 'react-dom/client'
@@ -11,11 +12,6 @@ import ReservationForm, {
 } from './ReservationForm'
 import './styles.css'
 
-const features = [
-  ['media-art', '별빛동굴(미디어아트)', '빛과 영상, 소리가 만드는 실내 전시.'],
-  ['snow-sled', '사계절 썰매장', '썰매를 타고 내려오는 야외 체험.'],
-]
-const homeAnchors = ['experiences', 'visit', 'directions', ...extraFacilities.map(([id]) => id)]
 const section = () => location.hash.slice(1) || 'home'
 
 function readPaymentReturn() {
@@ -43,10 +39,8 @@ function App() {
   const [route, setRoute] = useState(section)
   const [session, setSession] = useState(null)
   const [error, setError] = useState('')
-  const [catalog, setCatalog] = useState([])
   const content = useRef(null)
-  const category = features.find(([id]) => id === route)
-  const home = route === 'home' || homeAnchors.includes(route)
+  const home = route === 'home' || guideRoutes.includes(route)
   useEffect(() => {
     const sync = () => setRoute(section())
     const expire = () => {
@@ -58,17 +52,16 @@ function App() {
     request('/session')
       .then(setSession)
       .catch((e) => setError(e.message))
-    request('/experiences')
-      .then(setCatalog)
-      .catch(() => {})
     return () => {
       window.removeEventListener('session-expired', expire)
       window.removeEventListener('hashchange', sync)
     }
   }, [])
   useEffect(() => {
-    if (homeAnchors.includes(route)) {
-      document.getElementById(route)?.scrollIntoView()
+    if (guideRoutes.includes(route)) {
+      const target = document.getElementById(route === 'directions' ? 'guide-directions' : 'guide')
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView()
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' })
     }
@@ -83,23 +76,11 @@ function App() {
     return () => transition?.cancel()
   }, [home, route])
 
-  useEffect(() => {
-    if (!home) return
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue
-        entry.target.classList.add('entered')
-        observer.unobserve(entry.target)
-      }
-    }, { threshold: 0.12 })
-    content.current.querySelectorAll('[data-reveal]').forEach(node => observer.observe(node))
-    return () => observer.disconnect()
-  }, [home])
-
   async function logout() {
     try {
       await request('/logout', { method: 'POST', csrf: session.csrf })
       sessionStorage.removeItem('payment-return')
+      sessionStorage.removeItem('booking-draft')
       location.replace('/#home')
       location.reload()
     } catch (e) {
@@ -130,81 +111,10 @@ function App() {
         {home ? (
           <>
             <HomeHero>
-              <h1>빛 속을 걷고,<br />눈 위를 달리다.</h1>
-              <a className="button frost" href="#booking">
-                이용권 예매 <span aria-hidden="true">→</span>
-              </a>
+              <a className="button frost" href="#booking">이용권 예매</a>
             </HomeHero>
-            <div id="quick-links" className="quick wrap" data-reveal>
-              {[
-                ['booking', '이용권 예매'],
-                ['experiences', '체험 둘러보기'],
-                ['visit', '운영 안내'],
-                ['mine', '내 예약 확인'],
-              ].map(([key, name]) => (
-                <a key={key} href={'#' + key}>
-                  {name}
-                  <span aria-hidden="true">↗</span>
-                </a>
-              ))}
-            </div>
-            <section id="experiences" className="wrap block">
-              <h2 data-reveal>시설 둘러보기</h2>
-              <div className="cards">
-                {features.map(([id, fallback, desc], i) => {
-                  const item = catalog.find((e) => e.id === id)
-                  return (
-                    <article className={'experience card-' + i} key={id} data-reveal>
-                      <img className="scene" src={defaultScenes[i].src} alt="" loading="lazy" />
-                      <div>
-                        <h3>{fallback}</h3>
-                        <p>{item?.description || desc}</p>
-                        <a href={'#' + id}>{fallback} 자세히 보기 →</a>
-                      </div>
-                    </article>
-                  )
-                })}
-              </div>
-              <div className="facility-grid">
-                {extraFacilities.map(([id, name]) => (
-                  <article key={id} id={id} data-reveal>
-                    <h3>{name}</h3>
-                    <p>상세 이용 안내는 추후 공개됩니다.</p>
-                  </article>
-                ))}
-              </div>
-            </section>
-            <section id="visit" className="wrap block">
-              <h2 data-reveal>방문 전 확인</h2>
-              <div className="info-grid">
-                {[
-                  [
-                    '운영 일정',
-                    '판매 중인 날짜와 회차는 예매 화면에서 확인하세요.',
-                  ],
-                  [
-                    '이용 요금',
-                    '이용권별 1인 요금과 결제 금액은 회차 선택 후 표시됩니다.',
-                  ],
-                  ['오시는 길', import.meta.env.VITE_VISIT_ADDRESS || '시설 주소와 주차 정보는 추후 안내합니다.'],
-                ].map(([s, d]) => (
-                  <article key={s} id={s === '오시는 길' ? 'directions' : undefined} data-reveal>
-                    <h3>{s}</h3>
-                    <p>{d}</p>
-                  </article>
-                ))}
-              </div>
-            </section>
+            <VisitGuide route={route} demo={session?.demoCheckout} />
           </>
-        ) : category ? (
-          <section className="wrap inside">
-            <article className={'experience category-page card-' + features.indexOf(category)}>
-              <img className="scene" src={defaultScenes[features.indexOf(category)].src} alt="" />
-              <div><h1>{category[1]}</h1><p>{category[2]}</p>
-                <a className="button" href={'#booking-' + category[0]}>{category[1]} 이용권 예매</a>
-              </div>
-            </article>
-          </section>
         ) : (
           <div className="wrap inside">
             {!session ? (
@@ -234,7 +144,7 @@ function App() {
                 <Login key={route} session={session} signup={route === 'signup'} />
               )
             ) : (
-              <ReservationForm key={route} session={session} initialType={route === 'booking-snow-sled' ? 'SNOW_SLED' : 'MEDIA_ART'} />
+              <ReservationForm key={route} session={session} initialType={route === 'booking-snow-sled' ? 'SNOW_SLED' : route === 'booking-media-art' ? 'MEDIA_ART' : null} />
             )}
           </div>
         )}

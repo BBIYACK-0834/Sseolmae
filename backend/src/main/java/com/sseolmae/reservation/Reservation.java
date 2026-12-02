@@ -12,4 +12,5 @@ public record Reservation(
     int children,
     int amount,
     String status,
-    OffsetDateTime expiresAt, boolean refundRequested, OffsetDateTime admittedAt) {}
+    OffsetDateTime expiresAt, boolean refundRequested, OffsetDateTime admittedAt,
+    UUID packageId, String packageName, boolean demoBooking) {}

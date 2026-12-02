@@ -28,12 +28,16 @@ class BookingFlowTest {
   @Autowired ObjectMapper json;
   @Autowired JdbcTemplate db;
   @MockitoBean TossGateway toss;
+  @MockitoBean CheckoutMode checkoutMode;
   @MockitoBean com.sseolmae.ops.Staff staff;
   private UUID slot;
+  private UUID packageId;
 
   @BeforeEach
   void prepare() {
     slot = UUID.randomUUID();
+    packageId = UUID.randomUUID();
+    db.update("INSERT INTO ticket_package VALUES (?,?,?,?,?,?)", packageId, "기본 테스트 패키지", "MEDIA_ART", 12000, 12000, true);
     db.update(
         "INSERT INTO visit_slot(id,ticket_type,starts_at,capacity,price) VALUES(?,?,?,?,?)",
         slot,
@@ -48,7 +52,7 @@ class BookingFlowTest {
   }
 
   private String payload(UUID requestId) throws Exception {
-    return json.writeValueAsString(new ReservationRequest(slot, requestId, 1, 1));
+    return json.writeValueAsString(new ReservationRequest(slot, requestId, 1, 1, packageId, 24000));
   }
 
   private UUID reserve(String subject, String input) throws Exception {
@@ -63,6 +67,31 @@ class BookingFlowTest {
             .andReturn();
     return UUID.fromString(
         json.readTree(response.getResponse().getContentAsString()).get("id").asText());
+  }
+
+  @Test
+  void demoPackageUsesServerPriceAndKeepsPurchasedName() throws Exception {
+    when(checkoutMode.demo()).thenReturn(true);
+    UUID offer = UUID.randomUUID();
+    db.update("INSERT INTO ticket_package VALUES (?,?,?,?,?,?)", offer, "테스트 패키지", "MEDIA_ART", 13000, 10000, true);
+    UUID requestId = UUID.randomUUID();
+    String stale = json.writeValueAsString(new ReservationRequest(slot, requestId, 1, 1, offer, 22000));
+    mvc.perform(post("/api/reservations").with(user("package-buyer")).with(csrf())
+        .contentType("application/json").content(stale)).andExpect(status().isConflict());
+
+    String current = json.writeValueAsString(new ReservationRequest(slot, requestId, 1, 1, offer, 23000));
+    UUID id = reserve("package-buyer", current);
+    db.update("UPDATE ticket_package SET name=?,adult_price=?,active=FALSE WHERE id=?", "변경된 패키지", 15000, offer);
+    assertEquals(id, reserve("package-buyer", current));
+    mvc.perform(get("/api/reservations/" + id).with(user("package-buyer")))
+        .andExpect(jsonPath("$.packageName").value("테스트 패키지"))
+        .andExpect(jsonPath("$.amount").value(23000))
+        .andExpect(jsonPath("$.status").value("CONFIRMED"))
+        .andExpect(jsonPath("$.demoBooking").value(true));
+    mvc.perform(post("/api/payments/" + id + "/refund").with(user("package-buyer")).with(csrf()))
+        .andExpect(status().isConflict());
+    assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM payment WHERE booking_id=?", Integer.class, id));
+    verifyNoInteractions(toss);
   }
 
   @Test
@@ -242,7 +271,12 @@ class BookingFlowTest {
     var terms=json.createObjectNode().put("capacity",2).put("price",15000).put("childPrice",5000).put("saleOpen",true);
     mvc.perform(put("/api/staff/slots/"+slot).with(user("operator")).with(csrf()).contentType("application/json").content(terms.toString()))
       .andExpect(status().isOk());
-    UUID id=reserve("family",payload(UUID.randomUUID()));
+    var packTerms = json.createObjectNode().put("name","가족 패키지").put("ticketType","MEDIA_ART")
+        .put("adultPrice",15000).put("childPrice",5000).put("active",true);
+    mvc.perform(put("/api/staff/packages/"+packageId).with(user("operator")).with(csrf())
+        .contentType("application/json").content(packTerms.toString())).andExpect(status().isNoContent());
+    String familyOrder = json.writeValueAsString(new ReservationRequest(slot,UUID.randomUUID(),1,1,packageId,20000));
+    UUID id=reserve("family",familyOrder);
     mvc.perform(get("/api/reservations/"+id).with(user("family"))).andExpect(jsonPath("$.amount").value(20000));
     terms.put("capacity",1);
     mvc.perform(put("/api/staff/slots/"+slot).with(user("operator")).with(csrf()).contentType("application/json").content(terms.toString()))
@@ -254,7 +288,8 @@ class BookingFlowTest {
     for(int i=0;i<2;i++) mvc.perform(post("/api/payments/"+id+"/refund").with(user("family")).with(csrf()))
       .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELLED"));
     verify(toss,times(1)).refund(id,key,20000);
-    UUID admitted=reserve("onsite",payload(UUID.randomUUID()));
+    String onsiteOrder = json.writeValueAsString(new ReservationRequest(slot,UUID.randomUUID(),1,1,packageId,20000));
+    UUID admitted=reserve("onsite",onsiteOrder);
     db.update("UPDATE booking SET status='CONFIRMED' WHERE id=?",admitted);
     db.update("UPDATE visit_slot SET starts_at=? WHERE id=?",OffsetDateTime.now(),slot);
     mvc.perform(post("/api/staff/reservations/"+admitted+"/admit").with(user("operator")).with(csrf())).andExpect(status().isOk());

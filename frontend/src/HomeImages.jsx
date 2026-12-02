@@ -11,7 +11,7 @@ const slideDelay = 6000
 function ExploreButton() {
   const drag = useRef(null)
   const dragged = useRef(false)
-  const explore = () => document.getElementById('quick-links')?.scrollIntoView({
+  const explore = () => document.getElementById('guide')?.scrollIntoView({
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
   })
 
@@ -19,6 +19,7 @@ function ExploreButton() {
     <button
       type="button"
       className="hero-explore"
+      aria-label="아래로 둘러보기"
       onPointerDown={event => {
         if (!event.isPrimary || event.button !== 0) return
         dragged.current = false
@@ -34,10 +35,11 @@ function ExploreButton() {
       }}
       onLostPointerCapture={() => { drag.current = null }}
       onClick={event => {
+        if (event.detail === 0) document.getElementById('guide')?.focus({ preventScroll: true })
         if (event.detail === 0 || !dragged.current) explore()
       }}
     >
-      <span aria-hidden="true">↓</span> 아래로 둘러보기
+      <span aria-hidden="true" />
     </button>
   )
 }
@@ -93,43 +95,42 @@ export function HomeHero({ children }) {
 
   const neighbors = new Set([index, selection.previous % total, (index + 1) % total, (index + total - 1) % total])
   return (
-    <section className="hero" aria-label="설매 둘러보기">
-      <div className="hero-media" aria-hidden="true">
-        {scenes.map((scene, i) => neighbors.has(i) && (
-          <img
-            key={scene.src}
-            className={index === i ? 'is-active' : undefined}
-            src={scene.src}
-            alt=""
-            fetchPriority={index === i ? 'high' : 'low'}
-            onError={() => {
-              if (scene.src.startsWith('/api/')) setFailed(current => [...current, scene.src])
-            }}
-          />
-        ))}
-      </div>
-      <div className="wrap hero-copy">
-        <p className="hero-caption" aria-live={playing ? 'off' : 'polite'}>
-          {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-          <span>{scenes[index].title}</span>
-        </p>
-        {children}
-        <div className="hero-tools">
-          <ExploreButton />
-          {total > 1 && (
-            <div className="banner-controls" aria-label="사진 슬라이드 조작">
-              <button type="button" aria-label="이전 사진" onClick={() => select(-1)}>‹</button>
-              <button type="button" aria-label="다음 사진" onClick={() => select(1)}>›</button>
-              {!reduceMotion && (
-                <button type="button" aria-label={paused ? '자동 전환 시작' : '자동 전환 일시정지'} onClick={() => setPaused(value => !value)}>
-                  <span aria-hidden="true" className={paused ? 'slide-play' : 'slide-pause'} />
-                </button>
-              )}
-            </div>
+    <>
+      <section className="hero" aria-label="설매 둘러보기">
+        <div className="hero-media" aria-hidden="true">
+          {scenes.map((scene, i) => neighbors.has(i) && (
+            <img
+              key={scene.src}
+              className={index === i ? 'is-active' : undefined}
+              src={scene.src}
+              alt=""
+              fetchPriority={index === i ? 'high' : 'low'}
+              onError={() => {
+                if (scene.src.startsWith('/api/')) setFailed(current => [...current, scene.src])
+              }}
+            />
+          ))}
+        </div>
+        <div className="wrap hero-copy">
+          <span className="visually-hidden" aria-live={playing ? 'off' : 'polite'}>
+            {scenes[index].title} {index + 1} / {total}
+          </span>
+          {children}
+        </div>
+        <ExploreButton />
+      </section>
+      {total > 1 && (
+        <div className="wrap banner-controls" role="group" aria-label="사진 슬라이드 조작">
+          <button type="button" aria-label="이전 사진" onClick={() => select(-1)}>‹</button>
+          <button type="button" aria-label="다음 사진" onClick={() => select(1)}>›</button>
+          {!reduceMotion && (
+            <button type="button" aria-label={paused ? '자동 전환 시작' : '자동 전환 일시정지'} onClick={() => setPaused(value => !value)}>
+              <span aria-hidden="true" className={paused ? 'slide-play' : 'slide-pause'} />
+            </button>
           )}
         </div>
-      </div>
-    </section>
+      )}
+    </>
   )
 }
 

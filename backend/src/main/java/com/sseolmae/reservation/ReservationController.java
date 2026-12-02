@@ -14,9 +14,11 @@ import org.springframework.web.bind.annotation.*;
 public class ReservationController {
   private final com.sseolmae.payment.TossGateway gateway;
   private final Accounts accounts;
+  private final CheckoutMode checkoutMode;
   private final ReservationService bookings;
 
-  public ReservationController(Accounts accounts, ReservationService bookings, com.sseolmae.payment.TossGateway gateway) {
+  public ReservationController(Accounts accounts, ReservationService bookings, com.sseolmae.payment.TossGateway gateway, CheckoutMode checkoutMode) {
+    this.checkoutMode = checkoutMode;
     this.gateway = gateway;
     this.accounts = accounts;
     this.bookings = bookings;
@@ -30,8 +32,9 @@ public class ReservationController {
   @PostMapping("/reservations")
   ResponseEntity<Reservation> create(
       Authentication auth, @RequestBody @Valid ReservationRequest request) {
-    gateway.requireSetup();
-    var booking = bookings.create(accounts.id(auth), request);
+    boolean demo = checkoutMode.demo();
+    if (!demo) gateway.requireSetup();
+    var booking = bookings.create(accounts.id(auth), request, demo);
     return ResponseEntity.created(URI.create("/api/reservations/" + booking.id())).body(booking);
   }
 

@@ -29,7 +29,9 @@ public class PaymentService {
     if (db.queryForList(
             "SELECT id FROM booking WHERE user_id=? AND id=? FOR UPDATE", UUID.class, user, id)
         .isEmpty()) throw new ResponseStatusException(NOT_FOUND, "예약을 찾을 수 없습니다.");
-    return bookings.get(user, id);
+    var booking = bookings.get(user, id);
+    if (booking.demoBooking()) throw new ResponseStatusException(CONFLICT, "테스트 예약에는 결제·환불을 요청할 수 없습니다.");
+    return booking;
   }
 
   private String savedKey(UUID id) {
@@ -71,6 +73,7 @@ public class PaymentService {
 
   public Reservation retry(UUID user, UUID id) {
     var r = bookings.get(user, id);
+    if (r.demoBooking()) throw new ResponseStatusException(CONFLICT, "테스트 예약에는 결제 승인이 없습니다.");
     if (r.status().equals("CONFIRMED")) return r;
     if (!r.status().equals("PROCESSING"))
       throw new ResponseStatusException(CONFLICT, "승인 확인 중인 예약만 재조회할 수 있습니다.");

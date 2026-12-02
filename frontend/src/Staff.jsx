@@ -1,4 +1,5 @@
 import { ImageManager } from './HomeImages'
+import PackageManager from './PackageManager'
 import { useEffect, useState } from 'react'
 import { request } from './api'
 
@@ -24,6 +25,7 @@ export default function Staff({session}) {
     setTerms(row?{capacity:row.capacity,price:row.price,childPrice:row.child_price,saleOpen:row.sale_open}:empty)
   }
   return <section className="panel"><h2>운영 관리</h2><ImageManager session={session}/>
+    <PackageManager session={session} />
     <p role="status">{message}</p><fieldset disabled={busy}>
     <h3>판매 회차</h3>
     <select aria-label="관리할 회차" value={edit} onChange={e=>select(rows.find(r=>r.id===e.target.value))}>
@@ -40,8 +42,8 @@ export default function Staff({session}) {
       <button>회차 저장</button></form>
     <h3>현장 입장</h3><form onSubmit={e=>{e.preventDefault();run(async()=>{setBooking(null);setBooking(await request('/staff/reservations/'+encodeURIComponent(number.trim())))})}}>
     <label>예약 번호<input required value={number} onChange={e=>{setNumber(e.target.value);setBooking(null)}}/></label><button>예약 조회</button></form>
-    {booking && <article><p>{types[booking.ticketType]} · 성인 {booking.adults}명 · 어린이 {booking.children}명</p>
+    {booking && <article><p>{booking.packageName || types[booking.ticketType]} · 성인 {booking.adults}명 · 어린이 {booking.children}명</p>
     <p>{new Date(booking.startsAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})} · {booking.status}</p>
-    <button disabled={!!booking.admittedAt || booking.refundRequested || booking.status!=='CONFIRMED'} onClick={()=>run(async()=>{setBooking(await request('/staff/reservations/'+booking.id+'/admit',{method:'POST',csrf:session.csrf}));setMessage('입장 처리했습니다.')})}>{booking.admittedAt?'입장 완료':'일행 전체 입장 처리'}</button></article>}
+    <button disabled={booking.demoBooking || !!booking.admittedAt || booking.refundRequested || booking.status!=='CONFIRMED'} onClick={()=>run(async()=>{setBooking(await request('/staff/reservations/'+booking.id+'/admit',{method:'POST',csrf:session.csrf}));setMessage('입장 처리했습니다.')})}>{booking.admittedAt?'입장 완료':'일행 전체 입장 처리'}</button></article>}
     </fieldset></section>
 }

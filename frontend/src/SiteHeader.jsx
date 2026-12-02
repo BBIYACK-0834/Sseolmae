@@ -1,17 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-
-export const extraFacilities = [
-  ['barbecue', '바비큐장'],
-  ['cafe', '카페'],
-  ['petting-zoo', '어린이 동물원'],
-  ['bungalow', '방갈로'],
-]
-
-const facilities = [
-  ['media-art', '별빛동굴(미디어아트)'],
-  ['snow-sled', '사계절 썰매장'],
-  ...extraFacilities,
-]
+import { facilityPages } from './VisitGuide'
 
 function Dropdown({ id, label, openMenu, setOpenMenu, children }) {
   const open = openMenu === id
@@ -81,7 +69,8 @@ export default function SiteHeader({ session, route, logout }) {
         </a>
         <nav aria-label="주 메뉴">
           <Dropdown id="facilities" label="시설 안내" {...dropdown}>
-            {facilities.map(([id, name]) => <a key={id} href={'#' + id}>{name}</a>)}
+            <a href="#experiences">시설 안내도</a>
+            {facilityPages.map(({ id, name }) => <a key={id} href={'#' + id}>{name}</a>)}
           </Dropdown>
           <Dropdown id="visit" label="이용 안내" {...dropdown}>
             <a href="#visit">종합 이용 안내</a>
@@ -96,10 +85,7 @@ export default function SiteHeader({ session, route, logout }) {
             <button type="button" onClick={logout}>로그아웃</button>
           </Dropdown>
         ) : (
-          <div className="auth-links">
-            <a href="#signup">회원가입</a>
-            <a className="account" href="#login">로그인</a>
-          </div>
+          <a className="account guest-account" href="#login">로그인</a>
         )}
       </div>
     </header>

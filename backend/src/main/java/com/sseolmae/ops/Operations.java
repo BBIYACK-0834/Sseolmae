@@ -20,9 +20,10 @@ public class Operations {
   private final Accounts accounts;
   private final Staff staff;
   private final JdbcTemplate db;
+  private final CheckoutMode checkoutMode;
   private final ReservationService reservations;
-  public Operations(Accounts accounts, Staff staff, JdbcTemplate db, ReservationService reservations) {
-    this.accounts=accounts; this.staff=staff; this.db=db; this.reservations=reservations;
+  public Operations(Accounts accounts, Staff staff, JdbcTemplate db, ReservationService reservations, CheckoutMode checkoutMode) {
+    this.accounts=accounts; this.staff=staff; this.db=db; this.reservations=reservations; this.checkoutMode=checkoutMode;
   }
   private UUID operator(Authentication auth) {
     UUID id=accounts.id(auth);
@@ -48,7 +49,7 @@ public class Operations {
     operator(auth);
     if(db.queryForList("SELECT id FROM visit_slot WHERE id=? AND starts_at>CURRENT_TIMESTAMP FOR UPDATE",UUID.class,id).isEmpty())
       throw conflict("수정 가능한 회차가 없습니다.");
-    int held=db.queryForObject("SELECT COALESCE(SUM(adults+children),0) FROM booking WHERE slot_id=? AND (status IN ('CONFIRMED','PROCESSING') OR (status='PENDING' AND expires_at>CURRENT_TIMESTAMP))",Integer.class,id);
+    int held=db.queryForObject("SELECT COALESCE(SUM(adults+children),0) FROM booking WHERE slot_id=? AND (NOT demo_booking OR ?) AND (status IN ('CONFIRMED','PROCESSING') OR (status='PENDING' AND expires_at>CURRENT_TIMESTAMP))",Integer.class,id,checkoutMode.demo());
     if(t.capacity()<held) throw conflict("확보된 좌석보다 정원을 줄일 수 없습니다.");
     db.update("UPDATE visit_slot SET capacity=?,price=?,child_price=?,sale_open=? WHERE id=?",t.capacity(),t.price(),t.childPrice(),t.saleOpen(),id);
   }
@@ -65,7 +66,7 @@ public class Operations {
     var r=find(id);
     var seoul=ZoneId.of("Asia/Seoul");
     if(!r.startsAt().atZoneSameInstant(seoul).toLocalDate().equals(LocalDate.now(seoul)))throw conflict("방문 당일만 입장할 수 있습니다.");
-    if(db.update("UPDATE booking SET admitted_at=CURRENT_TIMESTAMP,admitted_by=? WHERE id=? AND status='CONFIRMED' AND refund_requested=FALSE AND admitted_at IS NULL",operator,id)!=1)
+    if(db.update("UPDATE booking SET admitted_at=CURRENT_TIMESTAMP,admitted_by=? WHERE id=? AND status='CONFIRMED' AND NOT demo_booking AND refund_requested=FALSE AND admitted_at IS NULL",operator,id)!=1)
       throw conflict("이미 입장했거나 입장할 수 없는 예약입니다.");
     return find(id);
   }

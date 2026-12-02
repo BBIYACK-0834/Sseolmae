@@ -33,7 +33,7 @@ async function checkout(session, booking) {
     method: 'CARD',
     amount: { currency: 'KRW', value: booking.amount },
     orderId: booking.id,
-    orderName: labels[booking.ticketType] + ' 이용권',
+    orderName: booking.packageName || labels[booking.ticketType],
     successUrl: location.origin + '/payment/success',
     failUrl: location.origin + '/payment/fail',
   })
@@ -94,12 +94,14 @@ export function MyBookings({ session }) {
       )}
       {rows?.map((r) => (
         <article className="order" key={r.id}>
-          <strong>{labels[r.ticketType]}</strong>
-          <b>{r.admittedAt ? '입장 완료' : r.refundRequested ? (r.status==='CANCELLED'?'환불 완료':'환불 확인 중') : states[r.status]}</b>
-          <p>
-            {date(r.startsAt)} · {r.adults + r.children}명 · {won(r.amount)}
-          </p>
-          <small>예약 번호 {r.id}</small>
+          <strong>{r.packageName || labels[r.ticketType]}</strong>
+          <b>{r.demoBooking ? '테스트 예약' : r.admittedAt ? '입장 완료' : r.refundRequested ? (r.status==='CANCELLED'?'환불 완료':'환불 확인 중') : states[r.status]}</b>
+          <dl className="ticket-details">
+            <div><dt>예약 날짜</dt><dd>{date(r.startsAt)}</dd></div>
+            <div><dt>예약 인원</dt><dd>총 {r.adults + r.children}명 · 성인 {r.adults}명 · 어린이 {r.children}명</dd></div>
+            <div><dt>패키지명</dt><dd>{r.packageName || labels[r.ticketType]}</dd></div>
+            <div><dt>티켓번호</dt><dd>{r.id}</dd></div>
+          </dl>
           <div className="actions">
             {r.status === 'PENDING' && (
               <>
@@ -118,7 +120,7 @@ export function MyBookings({ session }) {
                 </button>
               </>
             )}
-            {r.status === 'CONFIRMED' && !r.admittedAt && (r.refundRequested || Date.parse(r.startsAt)>Date.now()) && (
+            {r.status === 'CONFIRMED' && !r.demoBooking && !r.admittedAt && (r.refundRequested || Date.parse(r.startsAt)>Date.now()) && (
               <button disabled={busy} onClick={() => {if(r.refundRequested || window.confirm('예약 전체를 취소하고 전액 환불할까요?')) act(r,'refund')}}>{r.refundRequested?'환불 다시 확인':'전액 환불'}</button>
             )}
             {r.status === 'PROCESSING' && (
@@ -163,7 +165,7 @@ export function PaymentReturn({ session, result, finish }) {
         if (active) {
           setReady(true)
           setMessage(
-            labels[r.ticketType] +
+            (r.packageName || labels[r.ticketType]) +
               ' · ' +
               date(r.startsAt) +
               ' · ' +
@@ -198,153 +200,199 @@ export function PaymentReturn({ session, result, finish }) {
   )
 }
 
+const hour = new Intl.DateTimeFormat('ko-KR', {
+  timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+})
+const dayLabel = new Intl.DateTimeFormat('ko-KR', {
+  timeZone: 'Asia/Seoul', dateStyle: 'full',
+})
+
+function readBookingDraft() {
+  try { return JSON.parse(sessionStorage.getItem('booking-draft')) || {} }
+  catch { return {} }
+}
+
 export default function ReservationForm({ session, initialType }) {
-  const [slots, setSlots] = useState([])
-  const [type, setType] = useState(initialType)
-  const [day, setDay] = useState('')
-  const [slotId, setSlotId] = useState('')
-  const [adults, setAdults] = useState(0)
-  const [children, setChildren] = useState(0)
-  const [loaded, setLoaded] = useState(false)
+  const [draft] = useState(readBookingDraft)
+  const [catalog, setCatalog] = useState(null)
+  const [day, setDay] = useState(draft.day ?? '')
+  const [calendarOpen, setCalendarOpen] = useState(!draft.day)
+  const [packageId, setPackageId] = useState(draft.packageId ?? '')
+  const [slotId, setSlotId] = useState(draft.slotId ?? '')
+  const [adults, setAdults] = useState(draft.adults ?? 0)
+  const [children, setChildren] = useState(draft.children ?? 0)
+  const [review, setReview] = useState(!!draft.day)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const details = useRef(null)
-  const drag = useRef(null)
   const submitting = useRef(false)
+  const dateToggle = useRef(null)
+  const reviewHeading = useRef(null)
   const [refresh, setRefresh] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
-    request('/slots', { signal: controller.signal })
-      .then((list) => {
-        setSlots(list)
-        setLoaded(true)
-      })
-      .catch((e) => {
-        if (!controller.signal.aborted) setError(e.message)
-      })
+    const options = { signal: controller.signal }
+    Promise.all([request('/slots', options), request('/packages', options)])
+      .then(([slots, packages]) => setCatalog({ slots, packages }))
+      .catch(e => { if (!controller.signal.aborted) setError(e.message) })
     return () => controller.abort()
   }, [refresh])
-  const upcoming = slots.filter(s => new Date(s.startsAt).getTime() > Date.now())
-  const days = [...new Set(upcoming.filter(s => s.remaining > 0).map(s => visitDay(s.startsAt)))].sort()
+  useEffect(() => {
+    if (review) reviewHeading.current?.focus()
+    else if (!calendarOpen) dateToggle.current?.focus()
+  }, [review, calendarOpen, catalog])
+
+  const packages = catalog?.packages ?? []
+  const types = new Set(packages.map(item => item.ticketType))
+  const upcoming = (catalog?.slots ?? []).filter(slot =>
+    slot.remaining > 0 && types.has(slot.ticketType) && Date.parse(slot.startsAt) > Date.now())
+  const days = [...new Set(upcoming.map(slot => visitDay(slot.startsAt)))].sort()
   const selected = days.includes(day) ? day : ''
-  const options = upcoming.filter(s => s.ticketType === type && selected === visitDay(s.startsAt))
-  const slot = options.find((s) => s.id === slotId)
-  const count = Number(adults) + Number(children)
+  const daySlots = upcoming.filter(slot => selected === visitDay(slot.startsAt))
+  const offers = packages.filter(item => daySlots.some(slot => slot.ticketType === item.ticketType))
+  const offer = offers.find(item => item.id === packageId) ??
+    (!packageId ? offers.find(item => item.ticketType === initialType) : undefined)
+  const times = daySlots.filter(slot => slot.ticketType === offer?.ticketType)
+  const slot = times.find(item => item.id === slotId) ?? (!slotId && times.length === 1 ? times[0] : undefined)
+  const count = adults + children
+  const amount = offer ? offer.adultPrice * adults + offer.childPrice * children : 0
+  const canReview = !!slot && count >= 1 && count <= Math.min(20, slot.remaining)
+
+  function selectDay(value) {
+    sessionStorage.removeItem('booking-draft')
+    setDay(value)
+    setReview(false)
+    setCalendarOpen(false)
+    setPackageId('')
+    setSlotId('')
+    setError('')
+  }
+
   async function submit(event) {
     event.preventDefault()
-    if (!slot || submitting.current) return
-    if (count < 1 || count > 20 || count > slot.remaining) {
-      setError('인원과 회차 잔여석을 확인해 주세요.')
-      return
-    }
+    if (!review || !canReview || submitting.current) return
     submitting.current = true
     setBusy(true)
     setError('')
-    const storageKey = ['hold', session.userId, slot.id, adults, children].join(
-      ':',
-    )
+    const storageKey = ['hold-package', session.userId, slot.id, offer.id, adults, children, amount].join(':')
     let held = false
     try {
-      const requestId =
-        sessionStorage.getItem(storageKey) || crypto.randomUUID()
+      const requestId = sessionStorage.getItem(storageKey) || crypto.randomUUID()
       sessionStorage.setItem(storageKey, requestId)
       const booking = await request('/reservations', {
         method: 'POST',
         csrf: session.csrf,
-        body: {
-          requestId,
-          slotId: slot.id,
-          adults: Number(adults),
-          children: Number(children),
-        },
+        body: { requestId, slotId: slot.id, packageId: offer.id, adults, children, quotedAmount: amount },
       })
       held = true
-      if (['EXPIRED','CANCELLED','CONFIRMED'].includes(booking.status)) sessionStorage.removeItem(storageKey)
+      sessionStorage.removeItem('booking-draft')
+      if (booking.demoBooking) {
+        sessionStorage.removeItem(storageKey)
+        location.hash = 'mine'
+        return
+      }
+      if (['EXPIRED', 'CANCELLED', 'CONFIRMED'].includes(booking.status)) sessionStorage.removeItem(storageKey)
       await checkout(session, booking)
     } catch (e) {
-      setError(
-        held
-          ? '예약이 접수되었습니다. 내 예약에서 다시 결제할 수 있습니다. ' +
-              e.message
-          : e.message,
-      )
+      setError(held ? '예약 내역에서 상태를 확인해 주세요. ' + e.message : e.message)
+      if (e.status === 409) {
+        sessionStorage.removeItem(storageKey)
+        setReview(false)
+        setRefresh(v => v + 1)
+      }
     } finally {
       submitting.current = false
       setBusy(false)
-      setRefresh((v) => v + 1)
     }
   }
+
   return (
     <section className="booking-layout">
-      <form className="panel" onSubmit={submit}>
+      <form className="panel package-booking" onSubmit={submit}>
         <h2>이용권 예매</h2>
-        <p>달력에서 방문일을 고른 뒤 이용권과 회차를 선택해 주세요.</p>
-        <fieldset disabled={busy}>
-          <VisitCalendar days={days} selected={selected} onSelect={value => { setDay(value); setSlotId('') }} />
-          {loaded && !days.length && <p role="status">현재 예매 가능한 날짜가 없습니다.</p>}
-          <section className="booking-details" ref={details}>
-            <button type="button" className="sheet-grip" aria-label="인원 및 회차 입력 영역으로 이동"
-              onPointerDown={e => { drag.current = { y: e.clientY, top: window.scrollY }; e.currentTarget.setPointerCapture(e.pointerId) }}
-              onPointerMove={e => { if (drag.current) window.scrollTo(0, drag.current.top + drag.current.y - e.clientY) }}
-              onPointerUp={e => { const moved = drag.current && Math.abs(e.clientY - drag.current.y) > 6; drag.current = null; if (!moved) details.current.scrollIntoView({block:'start'}) }}
-              onPointerCancel={() => { drag.current = null }}
-              onClick={e => { if (e.detail === 0) details.current.scrollIntoView({block:'start'}) }}>
-              <span aria-hidden="true" />
-            </button>
-            <h3>인원 선택</h3>
-            {[['성인', adults, setAdults], ['어린이', children, setChildren]].map(([name, value, change]) =>
-              <div className="guest-row" key={name}><strong>{name}</strong><div className="stepper">
-                <button type="button" aria-label={name+' 한 명 줄이기'} disabled={!value} onClick={() => change(value-1)}>−</button>
-                <output aria-label={name+' 인원'}>{value}</output>
-                <button type="button" aria-label={name+' 한 명 추가'} disabled={count >= Math.min(20, slot?.remaining ?? 20)} onClick={() => change(value+1)}>+</button>
-              </div></div>)}
-          <label>
-            이용권
-            <select
-              value={type}
-              onChange={(e) => {
-                setType(e.target.value)
-                setSlotId('')
-              }}
-            >
-              {Object.entries(labels).map(([key, name]) => (
-                <option key={key} value={key}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <section className="rounds" aria-label="방문 회차">
-            <h3>방문 회차</h3>
-            {options.length ? <div className="round-grid">{options.map(s =>
-              <button type="button" key={s.id} disabled={s.remaining < 1}
-                aria-pressed={slotId === s.id} onClick={() => setSlotId(s.id)}>
-                <strong>{new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(s.startsAt))}</strong>
-                <small>{s.remaining ? '잔여 ' + s.remaining + '석' : '매진'}</small>
-              </button>
-            )}</div> : <p role="status">{!loaded ? '회차 확인 중' : selected ? '이 이용권에 등록된 회차가 없습니다.' : '달력에서 방문일을 선택해 주세요.'}</p>}
+        {error && <p role="alert" className="notice">{error}</p>}
+        {review && canReview ? (
+          <section className="checkout-review" aria-labelledby="review-heading">
+            <h3 id="review-heading" ref={reviewHeading} tabIndex={-1}>결제</h3>
+            <dl className="ticket-details">
+              <div><dt>방문일</dt><dd>{date(slot.startsAt)}</dd></div>
+              <div><dt>패키지</dt><dd>{offer.name}</dd></div>
+              <div><dt>인원</dt><dd>성인 {adults}명 · 어린이 {children}명</dd></div>
+              <div><dt>총 금액</dt><dd><strong>{won(amount)}</strong></dd></div>
+            </dl>
+            {session.demoCheckout && <p className="notice">테스트 결제입니다. 실제로 청구되거나 현장 입장권이 발급되지 않습니다.</p>}
+            {session.userId && !session.demoCheckout && !session.clientKey && <p className="notice">결제 서비스 준비 중입니다.</p>}
+            <div className="actions">
+              <button type="button" className="quiet" disabled={busy} onClick={() => setReview(false)}>선택 수정</button>
+              {session.userId ? (
+                <button disabled={busy || (!session.demoCheckout && !session.clientKey)}>
+                  {busy ? '예약 처리 중…' : session.demoCheckout ? '테스트 예약 확정' : '결제하기'}
+                </button>
+              ) : <a className="button" href="#login" onClick={() => {
+                sessionStorage.setItem('booking-draft', JSON.stringify({ day, packageId: offer.id, slotId: slot.id, adults, children }))
+              }}>로그인하고 예매하기</a>}
+            </div>
           </section>
-          {error && (
-            <p role="alert" className="notice">
-              {error} <a href="#mine">내 예약 보기 →</a>
-            </p>
-          )}
-          {slot && <p>성인 {won(slot.price)} · 어린이 {won(slot.childPrice)} / 1인</p>}
-          <div className="booking-total"><span>총 {count}명</span><strong>{slot ? won(slot.price * adults + slot.childPrice * children) : '회차 선택 후 금액 표시'}</strong></div>
-          {session.userId && !session.clientKey && <p className="notice">결제 서비스 준비 중입니다.</p>}
-          {session.userId ? (
-            <button disabled={!count || !slot || slot.remaining < count || !session.clientKey || busy}>
-              {busy ? '예약 처리 중…' : '예약하고 결제하기'}
-            </button>
-          ) : (
-            <a className="button" href="#login">
-              로그인하고 예매하기
-            </a>
-          )}
-          </section>
-        </fieldset>
+        ) : (
+          <fieldset disabled={busy}>
+            {calendarOpen || !selected ? (
+              <VisitCalendar days={days} selected={selected} onSelect={selectDay} />
+            ) : (
+              <div className="selected-visit">
+                <strong>{dayLabel.format(new Date(selected + 'T12:00:00+09:00'))}</strong>
+                <button type="button" className="quiet" ref={dateToggle} onClick={() => setCalendarOpen(true)}>날짜 변경</button>
+              </div>
+            )}
+            {!catalog && !error && <p role="status">예매 가능한 날짜를 불러오는 중입니다.</p>}
+            {catalog && !days.length && <p role="status">현재 예매 가능한 날짜가 없습니다.</p>}
+            {selected && !calendarOpen && (
+              <div className="booking-details">
+                <section aria-labelledby="package-heading">
+                  <h3 id="package-heading">패키지 선택</h3>
+                  <div className="package-options">
+                    {offers.map(item => (
+                      <button type="button" key={item.id} aria-pressed={offer?.id === item.id} onClick={() => {
+                        setPackageId(item.id)
+                        setSlotId('')
+                        setError('')
+                      }}>
+                        <strong>{item.name}</strong>
+                        <small>성인 {won(item.adultPrice)} · 어린이 {won(item.childPrice)}</small>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+                {offer && (
+                  <>
+                    <section className="rounds" aria-labelledby="round-heading">
+                      <h3 id="round-heading">방문 회차</h3>
+                      <div className="round-grid">{times.map(item => (
+                        <button type="button" key={item.id} aria-pressed={slot?.id === item.id} onClick={() => setSlotId(item.id)}>
+                          <strong>{hour.format(new Date(item.startsAt))}</strong>
+                          <small>잔여 {item.remaining}석</small>
+                        </button>
+                      ))}</div>
+                    </section>
+                    <h3>인원 선택</h3>
+                    {[['성인', adults, setAdults], ['어린이', children, setChildren]].map(([name, value, change]) => (
+                      <div className="guest-row" key={name}>
+                        <strong>{name}</strong>
+                        <div className="stepper">
+                          <button type="button" aria-label={name + ' 한 명 줄이기'} disabled={!value} onClick={() => change(value - 1)}>−</button>
+                          <output aria-label={name + ' 인원'}>{value}</output>
+                          <button type="button" aria-label={name + ' 한 명 추가'} disabled={count >= Math.min(20, slot?.remaining ?? 20)} onClick={() => change(value + 1)}>+</button>
+                        </div>
+                      </div>
+                    ))}
+                    {slot && count > slot.remaining && <p role="status">선택한 회차의 잔여석에 맞게 인원을 줄여 주세요.</p>}
+                    <div className="booking-total"><span>총 {count}명</span><strong>{won(amount)}</strong></div>
+                    <button type="button" disabled={!canReview} onClick={() => setReview(true)}>결제 단계로 이동</button>
+                  </>
+                )}
+              </div>
+            )}
+          </fieldset>
+        )}
       </form>
-
     </section>
   )
 }
