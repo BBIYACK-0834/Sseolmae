@@ -14,13 +14,41 @@ const otherFacilities = [
   { id: 'bungalow', name: '방갈로', detail: '위치와 상세 이용 정보는 추후 안내합니다.' },
 ]
 export const facilityPages = [...facilities, ...otherFacilities]
-export const guideRoutes = ['experiences', 'visit', 'directions', ...facilityPages.map(({ id }) => id)]
+export const guideRoutes = ['experiences', 'facility-map', 'visit', 'directions', ...facilityPages.map(({ id }) => id)]
+const featuredFacilities = facilities.filter(({ scene }) => scene !== undefined)
 const won = value => value.toLocaleString('ko-KR') + '원'
+
+function FacilityShowcase() {
+  const [index, setIndex] = useState(0)
+  const facility = featuredFacilities[index]
+  const advance = offset => setIndex(current => (current + offset + featuredFacilities.length) % featuredFacilities.length)
+
+  return (
+    <section className="facility-showcase" aria-label="설매 주요 시설">
+      <div className="facility-showcase-intro" aria-live="polite" aria-atomic="true">
+        <h2>{facility.name}</h2>
+        <p>{facility.detail}</p>
+      </div>
+      <div className="facility-panorama">
+        <img src={defaultScenes[facility.scene].src} alt="" loading="lazy" />
+        <div className="facility-photo-controls" role="group" aria-label="시설 사진 이동">
+          <button type="button" aria-label="이전 시설 사진" onClick={() => advance(-1)}>
+            <span className="slide-chevron previous" aria-hidden="true" />
+          </button>
+          <a href={'#' + facility.id} aria-label={`${facility.name} 상세 보기`}>시설 상세 보기</a>
+          <button type="button" aria-label="다음 시설 사진" onClick={() => advance(1)}>
+            <span className="slide-chevron" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}
 
 function FacilityMap() {
   return (
-    <>
-      <h2>시설 안내도</h2>
+    <section id="guide-map" className="wrap facility-map-section" aria-labelledby="map-title" tabIndex={-1}>
+      <h2 id="map-title">시설 안내도</h2>
       <p className="guide-hint">지도의 시설을 선택하면 안내를 볼 수 있어요.</p>
       <div className="facility-map">
         <svg className="map-drawing" viewBox="0 0 700 660" aria-hidden="true">
@@ -61,7 +89,7 @@ function FacilityMap() {
           </a>
         ))}
       </div>
-    </>
+    </section>
   )
 }
 
@@ -102,8 +130,9 @@ function OperatingGuide({ directions, demo }) {
 export default function VisitGuide({ route, demo }) {
   const operating = route === 'visit' || route === 'directions'
   const facility = facilityPages.find(item => item.id === route)
+  const overview = !operating && !facility
   return (
-    <section id="guide" className="wrap visit-guide" aria-label="시설 및 이용 안내" tabIndex={-1}>
+    <section id="guide" className="visit-guide" aria-label="시설 및 이용 안내" tabIndex={-1}>
       <div className="guide-panel">
         <div className="guide-panel-header">
           <nav className="guide-tabs" aria-label="하단 안내 메뉴">
@@ -111,16 +140,16 @@ export default function VisitGuide({ route, demo }) {
             <a href="#visit" aria-current={operating ? 'page' : undefined}>이용 안내</a>
           </nav>
         </div>
-        <div key={facility?.id || (operating ? 'operating' : 'map')} className="guide-content">
+        <div key={facility?.id || (operating ? 'operating' : 'overview')} className={'guide-content' + (overview ? ' guide-overview' : '')}>
           {operating ? <OperatingGuide directions={route === 'directions'} demo={demo} /> : facility ? (
             <article className="facility-detail">
-              <a className="text-link" href="#experiences">← 시설 안내도로 돌아가기</a>
+              <a className="text-link" href="#facility-map">← 시설 안내도로 돌아가기</a>
               <h2>{facility.name}</h2>
               {facility.scene !== undefined && <img src={defaultScenes[facility.scene].src} alt="" />}
               <p>{facility.detail}</p>
               {facility.scene !== undefined && <a className="button" href={'#booking-' + facility.id}>이용권 예매</a>}
             </article>
-          ) : <FacilityMap />}
+          ) : <><FacilityShowcase /><FacilityMap /></>}
         </div>
       </div>
     </section>

@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { facilityPages } from './VisitGuide'
 
 const facilityGroups = [
-  { title: '시설 둘러보기', links: [['experiences', '시설 안내도']] },
+  { title: '시설 둘러보기', links: [['facility-map', '시설 안내도']] },
   { title: '체험 시설', links: ['media-art', 'snow-sled', 'petting-zoo'] },
   { title: '편의 시설', links: ['cafe', 'barbecue', 'bungalow', 'parking'] },
 ]
@@ -81,9 +81,9 @@ function Dropdown({ id, label, openMenu, setOpenMenu, wide = false, children }) 
   )
 }
 
-export default function SiteHeader({ session, route, logout, overHero }) {
+export default function SiteHeader({ session, route, logout, overHero, palette }) {
   const [openMenu, setOpenMenu] = useState(null)
-  const [atPageTop, setAtPageTop] = useState(() => window.scrollY < 16)
+  const [overImage, setOverImage] = useState(() => window.scrollY < 16)
   const header = useRef(null)
   useLayoutEffect(() => {
     const element = header.current
@@ -97,12 +97,19 @@ export default function SiteHeader({ session, route, logout, overHero }) {
       rootStyle.removeProperty('--site-header-height')
     }
   }, [])
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!overHero) return
-    const sync = () => setAtPageTop(window.scrollY < 16)
+    const imageSection = document.getElementById('home-hero')
+    const sync = () => setOverImage(Boolean(imageSection && imageSection.getBoundingClientRect().bottom > header.current.offsetHeight))
     sync()
     window.addEventListener('scroll', sync, { passive: true })
-    return () => window.removeEventListener('scroll', sync)
+    const observer = new ResizeObserver(sync)
+    if (imageSection) observer.observe(imageSection)
+    observer.observe(header.current)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', sync)
+    }
   }, [overHero])
   useEffect(() => setOpenMenu(null), [route])
   useEffect(() => {
@@ -116,7 +123,11 @@ export default function SiteHeader({ session, route, logout, overHero }) {
 
   const dropdown = { openMenu, setOpenMenu }
   return (
-    <header ref={header} className={'site-header' + (overHero && atPageTop && !openMenu ? ' over-hero' : '')}>
+    <header
+      ref={header}
+      className={'site-header' + (overHero && overImage && !openMenu ? ' over-hero' : '')}
+      style={palette && { '--hero-nav-bg': palette.background, '--hero-nav-ink': palette.ink }}
+    >
       <div className="wrap navbar">
         <a className="wordmark" href="#home">
           <span className="mark" aria-hidden="true">✳</span> 설매 <small>SEOLMAE</small>

@@ -1,4 +1,4 @@
-import { defaultScenes, HomeHero } from './HomeImages'
+import { HomeHero } from './HomeImages'
 import SiteHeader from './SiteHeader'
 import VisitGuide, { guideRoutes } from './VisitGuide'
 import Staff from './Staff'
@@ -34,33 +34,10 @@ function readPaymentReturn() {
   catch { sessionStorage.removeItem('payment-return'); return null }
 }
 
-function ExperienceHighlights() {
-  return (
-    <section className="wrap experience-highlights" aria-labelledby="experiences-heading">
-      <h2 id="experiences-heading">설매에서 즐기는 하루</h2>
-      <div className="experience-gallery">
-        <a className="experience-feature" href="#media-art">
-          <img src={defaultScenes[0].src} alt="" loading="lazy" />
-          <div>
-            <h3>별빛동굴 미디어아트</h3>
-            <span>시설 안내 보기</span>
-          </div>
-        </a>
-        <a className="experience-feature" href="#snow-sled">
-          <img src={defaultScenes[1].src} alt="" loading="lazy" />
-          <div>
-            <h3>사계절 썰매장</h3>
-            <span>시설 안내 보기</span>
-          </div>
-        </a>
-      </div>
-    </section>
-  )
-}
-
 function App() {
   const [result, setResult] = useState(readPaymentReturn)
   const [route, setRoute] = useState(section)
+  const [heroPalette, setHeroPalette] = useState(null)
   const [session, setSession] = useState(null)
   const [error, setError] = useState('')
   const content = useRef(null)
@@ -83,7 +60,8 @@ function App() {
   }, [])
   useEffect(() => {
     if (guideRoutes.includes(route)) {
-      const target = document.getElementById(route === 'directions' ? 'guide-directions' : 'guide')
+      const targetId = { directions: 'guide-directions', 'facility-map': 'guide-map' }[route] || 'guide'
+      const target = document.getElementById(targetId)
       if (!target?.contains(document.activeElement)) target?.focus({ preventScroll: true })
       target?.scrollIntoView()
     } else {
@@ -125,7 +103,7 @@ function App() {
       >
         본문 바로가기
       </a>
-      <SiteHeader session={session} route={route} logout={logout} overHero={home && !error && !loginFailed} />
+      <SiteHeader session={session} route={route} logout={logout} overHero={home && !error && !loginFailed} palette={heroPalette} />
       <main id="content" tabIndex={-1} ref={content}>
         {(error || loginFailed) && (
           <p className="notice wrap" role="alert">
@@ -135,9 +113,8 @@ function App() {
         )}
         {home ? (
           <>
-            <HomeHero />
+            <HomeHero onPaletteChange={setHeroPalette} />
             <VisitGuide route={route} demo={session?.demoCheckout} />
-            <ExperienceHighlights />
           </>
         ) : (
           <div className="wrap inside">
