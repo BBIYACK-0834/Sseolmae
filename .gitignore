@@ -1,6 +1,7 @@
 node_modules/
 dist/
-target/
+.gradle/
+backend/build/
 .idea/
 .vscode/
 *.iml

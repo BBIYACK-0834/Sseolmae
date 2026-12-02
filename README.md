@@ -1,6 +1,6 @@
 # 설매 · 미디어아트와 눈썰매장
 
-React 방문자 사이트와 Java 21 Spring Boot 예약 서버입니다. 이메일 또는 소셜 로그인 후 잔여석이 있는 회차를 선택하면 서버가 좌석을 확보하고, 토스페이먼츠 승인 완료 시 예약을 확정합니다.
+React 방문자 사이트와 Java 21·Spring Boot 예약 서버입니다. 백엔드는 Gradle Wrapper로 빌드합니다. 이메일 또는 소셜 로그인 후 잔여석이 있는 회차를 선택하면 서버가 좌석을 확보하고, 토스페이먼츠 승인 완료 시 예약을 확정합니다.
 
 **[개발 ERD 열기](docs/ERD.md)** · **[테이블 생성 SQL](backend/src/main/resources/schema.sql)** · **[Figma 디자인](https://www.figma.com/design/tXGsN96m8NMhqJzDSGVx4t/?node-id=3-32)**
 
@@ -56,7 +56,7 @@ cd "$(git rev-parse --show-toplevel)" &&
 git fetch origin &&
 git switch feat/media-art-sledding-scaffold &&
 git merge --ff-only origin/feat/media-art-sledding-scaffold &&
-ls package.json frontend/package-lock.json scripts/development.mjs .devcontainer/devcontainer.json
+ls package.json frontend/package-lock.json scripts/development.mjs .devcontainer/devcontainer.json backend/gradlew
 ```
 
 Git이 로컬 변경 충돌이나 분기를 보고하면 그 자리에서 멈춥니다. `git status --short --branch`와 `git log --oneline --left-right HEAD...origin/feat/media-art-sledding-scaffold`로 차이를 확인하세요. 원격 파일은 `git ls-tree --name-only origin/feat/media-art-sledding-scaffold`로 확인합니다. 로컬에서 파일만 삭제된 경우 `git status -- package.json`으로 의도한 변경인지 먼저 확인합니다.
@@ -68,17 +68,17 @@ git clone --branch feat/media-art-sledding-scaffold https://github.com/BBIYACK-0
 cd Sseolmae
 ```
 
-### 2. Java·Maven·Node 확인
+### 2. Java·Node·Gradle Wrapper 확인
 
 ```bash
 java -version
 javac -version
-mvn -version
 node -v
 npm -v
+(cd backend && ./gradlew --version)
 ```
 
-JDK 21(`javac` 포함), Maven 3.9+, Node.js 22.12+가 필요합니다. Maven이 표시하는 Java 버전도 21인지 확인합니다. Codespace에 도구가 없거나 버전이 다르면 1단계로 설정을 받은 뒤 GitHub CLI로 재빌드합니다.
+JDK 21(`javac` 포함)과 Node.js 22.12+가 필요합니다. Gradle은 저장소에 포함된 Wrapper가 8.14.3을 내려받아 실행합니다. `./gradlew --version`의 Launcher JVM이 JDK 21인지 확인합니다. Windows PowerShell에서 백엔드 명령을 직접 실행할 때는 `backend` 폴더에서 `.\gradlew.bat`를 사용합니다. Codespace에 도구가 없거나 버전이 다르면 1단계로 설정을 받은 뒤 GitHub CLI로 재빌드합니다.
 
 ```bash
 gh codespace rebuild -c "$CODESPACE_NAME"
@@ -94,7 +94,7 @@ gh codespace rebuild -c "$CODESPACE_NAME"
 npm run setup && npm test && npm run dev
 ```
 
-`setup`은 프론트 잠금 파일을 기준으로 Vite를 포함한 의존성을 설치합니다. `test`는 백엔드 테스트 후 React 빌드를 실행합니다. `dev`는 Spring(8080)과 React(5173)를 함께 실행합니다. 첫 실행은 Maven 의존성 다운로드로 시간이 걸릴 수 있습니다. Spring의 시작 로그가 뜬 후에도 이 터미널은 켜 두세요.
+`setup`은 프론트 잠금 파일을 기준으로 Vite를 포함한 의존성을 설치합니다. `test`는 백엔드 테스트 후 React 빌드를 실행합니다. `dev`는 Spring(8080)과 React(5173)를 함께 실행합니다. 첫 실행에는 Gradle 배포본과 백엔드 의존성을 다운로드합니다. Spring의 시작 로그가 뜬 후에도 이 터미널은 켜 두세요.
 
 ### 4. 두 번째 터미널에서 접속 확인
 
@@ -116,7 +116,8 @@ printf 'https://%s-5173.%s\n' "$CODESPACE_NAME" "${GITHUB_CODESPACES_PORT_FORWAR
 | 루트 package.json ENOENT | 1단계로 원격 브랜치를 동기화하고 파일 목록 확인 |
 | Missing script: setup 또는 test | frontend 폴더에서 실행한 경우. 루트로 올라가 `npm run`으로 setup, test, dev 확인 |
 | vite: not found | 루트에서 `npm run setup`이 성공한 뒤 다시 실행 |
-| mvn not found 또는 release version 21 not supported | 2단계로 Maven과 Maven이 사용하는 JDK를 점검 |
+| Gradle이 Java 21을 찾지 못함 | JDK 21을 설치하고 `JAVA_HOME`을 JDK 21 경로로 설정한 뒤 2단계 재실행 |
+| Gradle 배포본 또는 의존성 다운로드 실패 | 네트워크 연결과 프록시 설정을 확인한 뒤 다시 실행 |
 | 5173 또는 8080 포트 사용 중 | 이전 서버 터미널에서 Ctrl+C 후 재실행. Codespace에서는 `ss -ltnp`로 점유 프로세스 확인 |
 
 ### 개발 OAuth 및 카드 결제
@@ -204,7 +205,8 @@ Codespaces 비밀 값은 GitHub Codespaces secrets에서 저장소 접근을 허
 ## 빌드 및 검증
 
 - 프론트엔드: `cd frontend` 후 `npm ci && npm run build`
-- 백엔드: `cd backend` 후 `mvn clean package`
+- 백엔드 테스트는 `backend` 폴더에서 `./gradlew test`를 실행합니다. 결과는 `backend/build/reports/tests/test/index.html`에서 확인할 수 있습니다.
+- 배포 JAR는 `backend` 폴더에서 `./gradlew clean build`로 생성합니다. 생성 파일은 `backend/build/libs/sseolmae-api-0.1.0-SNAPSHOT.jar`이며, 같은 폴더에서 `java -jar build/libs/sseolmae-api-0.1.0-SNAPSHOT.jar`로 실행합니다.
 - 통합 테스트는 임시 DB와 결제사 모의 응답을 사용합니다. 실제 소셜 로그인·토스 테스트 상점 E2E 검증에는 해당 앱 키가 필요합니다.
 
 ## 회원가입과 운영 보안 설정

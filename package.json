@@ -4,6 +4,6 @@
   "scripts": {
     "setup": "npm ci --prefix frontend",
     "dev": "node scripts/development.mjs",
-    "test": "mvn -B -f backend/pom.xml clean test && npm run build --prefix frontend"
+    "test": "node scripts/development.mjs --test && npm run build --prefix frontend"
   }
 }
