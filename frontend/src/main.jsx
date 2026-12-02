@@ -1,5 +1,6 @@
 import { HomeHero } from './HomeImages'
 import SiteHeader from './SiteHeader'
+import SiteFooter from './SiteFooter'
 import VisitGuide, { FacilityMap, OperatingGuide, guideRoutes, homeGuideRoutes } from './VisitGuide'
 import Staff from './Staff'
 import Login from './Login'
@@ -160,19 +161,7 @@ function App() {
           </div>
         )}
       </main>
-      <footer>
-        <div className="wrap footer-inner">
-          <div>
-            <strong>설매 <span lang="en">SEOLMAE</span></strong>
-            <p>미디어아트 전시 · 눈썰매장</p>
-          </div>
-          <nav aria-label="푸터 메뉴">
-            <a href="#experiences">시설 소개</a>
-            <a href="#visit">이용 안내</a>
-            <a href="#booking">이용권 예매</a>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   )
 }

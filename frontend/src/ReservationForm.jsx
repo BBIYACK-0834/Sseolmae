@@ -1,5 +1,6 @@
 import VisitCalendar, { visitDay } from './VisitCalendar'
 import Login from './Login'
+import { PolicyLink } from './SiteFooter'
 import { useEffect, useRef, useState } from 'react'
 import { loadTossPayments } from '@tosspayments/tosspayments-sdk'
 import { request } from './api'
@@ -319,6 +320,7 @@ export default function ReservationForm({ session, initialType }) {
               <div><dt>인원</dt><dd>성인 {adults}명 · 어린이 {children}명</dd></div>
               <div><dt>총 금액</dt><dd><strong>{won(amount)}</strong></dd></div>
             </dl>
+            <p className="checkout-policy"><PolicyLink policy="refund" /></p>
             {session.demoCheckout && <p className="notice">테스트 결제입니다. 실제로 청구되거나 현장 입장권이 발급되지 않습니다.</p>}
             {session.userId && !session.demoCheckout && !session.clientKey && <p className="notice">결제 서비스 준비 중입니다.</p>}
             <div className="actions">

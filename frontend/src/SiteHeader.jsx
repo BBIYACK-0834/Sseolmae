@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { facilityPages } from './VisitGuide'
 
 const facilityGroups = [
-  { title: '시설 안내', links: [['facility-map', '시설 안내도'], ['experiences', '시설 소개'], ...facilityPages.map(({ id }) => id)] },
+  { title: '시설 안내', links: facilityPages.map(({ id }) => id) },
 ]
 
 const visitGroups = [
@@ -10,9 +10,9 @@ const visitGroups = [
   { title: '교통 및 주차', links: [['directions', '오시는 길'], 'parking'] },
 ]
 
-function MenuColumns({ groups, route }) {
+function MenuColumns({ groups, route, className = '' }) {
   return (
-    <div className="nav-columns">
+    <div className={`nav-columns ${className}`}>
       {groups.map(({ title, links }) => (
         <div className="nav-column" key={title}>
           <strong>{title}</strong>
@@ -145,7 +145,7 @@ export default function SiteHeader({ session, route, logout, overHero }) {
         <nav aria-label="주 메뉴">
           <div className="nav-primary">
             <Dropdown id="facilities" label="시설 안내" wide {...dropdown}>
-              <MenuColumns groups={facilityGroups} route={route} />
+              <MenuColumns groups={facilityGroups} route={route} className="facility-menu" />
             </Dropdown>
             <Dropdown id="visit" label="이용 안내" wide {...dropdown}>
               <MenuColumns groups={visitGroups} route={route} />
