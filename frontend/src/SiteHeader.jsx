@@ -47,9 +47,10 @@ function Dropdown({ id, label, openMenu, setOpenMenu, children }) {
   )
 }
 
-export default function SiteHeader({ session, route, logout }) {
+export default function SiteHeader({ session, route, logout, home }) {
   const [openMenu, setOpenMenu] = useState(null)
   const header = useRef(null)
+  const [atPageTop, setAtPageTop] = useState(() => window.scrollY < 16)
   useLayoutEffect(() => {
     const element = header.current
     const rootStyle = document.documentElement.style
@@ -62,6 +63,13 @@ export default function SiteHeader({ session, route, logout }) {
       rootStyle.removeProperty('--site-header-height')
     }
   }, [])
+  useEffect(() => {
+    if (!home) return
+    const sync = () => setAtPageTop(window.scrollY < 16)
+    sync()
+    window.addEventListener('scroll', sync, { passive: true })
+    return () => window.removeEventListener('scroll', sync)
+  }, [home])
   useEffect(() => setOpenMenu(null), [route])
   useEffect(() => {
     if (!openMenu) return
@@ -74,7 +82,7 @@ export default function SiteHeader({ session, route, logout }) {
 
   const dropdown = { openMenu, setOpenMenu }
   return (
-    <header ref={header} className="site-header">
+    <header ref={header} className={'site-header' + (home && atPageTop && !openMenu ? ' over-hero' : '')}>
       <div className="wrap navbar">
         <a className="wordmark" href="#home">
           <span className="mark" aria-hidden="true">✳</span> 설매 <small>SEOLMAE</small>
@@ -88,7 +96,7 @@ export default function SiteHeader({ session, route, logout }) {
             <a href="#visit">종합 이용 안내</a>
             <a href="#directions">오시는 길</a>
           </Dropdown>
-          <a href="#booking" aria-current={route.startsWith('booking') ? 'page' : undefined}>시설 예약</a>
+          <a className="nav-booking" href="#booking" aria-current={route.startsWith('booking') ? 'page' : undefined}>시설 예약</a>
           {session?.staff && <a href="#staff">운영 관리</a>}
         </nav>
         {session?.userId ? (

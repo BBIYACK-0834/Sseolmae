@@ -117,6 +117,11 @@ export function HomeHero({ children }) {
           </span>
           {children}
         </div>
+        {total > 1 && (
+          <div className="hero-progress" aria-hidden="true">
+            <span style={{ width: (100 / total) + '%', left: (index * 100 / total) + '%' }} />
+          </div>
+        )}
         <ExploreButton />
       </section>
       {total > 1 && (

@@ -1,4 +1,4 @@
-import { HomeHero } from './HomeImages'
+import { defaultScenes, HomeHero } from './HomeImages'
 import SiteHeader from './SiteHeader'
 import VisitGuide, { guideRoutes } from './VisitGuide'
 import Staff from './Staff'
@@ -32,6 +32,30 @@ function readPaymentReturn() {
   const saved = sessionStorage.getItem('payment-return')
   try { return saved ? JSON.parse(saved) : null }
   catch { sessionStorage.removeItem('payment-return'); return null }
+}
+
+function ExperienceHighlights() {
+  return (
+    <section className="wrap experience-highlights" aria-labelledby="experiences-heading">
+      <h2 id="experiences-heading">설매에서 즐기는 하루</h2>
+      <div className="experience-gallery">
+        <a className="experience-feature" href="#media-art">
+          <img src={defaultScenes[0].src} alt="" loading="lazy" />
+          <div>
+            <h3>별빛동굴 미디어아트</h3>
+            <span>시설 안내 보기</span>
+          </div>
+        </a>
+        <a className="experience-feature" href="#snow-sled">
+          <img src={defaultScenes[1].src} alt="" loading="lazy" />
+          <div>
+            <h3>사계절 썰매장</h3>
+            <span>시설 안내 보기</span>
+          </div>
+        </a>
+      </div>
+    </section>
+  )
 }
 
 function App() {
@@ -87,6 +111,8 @@ function App() {
       setError(e.message)
     }
   }
+  const loginFailed = new URLSearchParams(location.search).get('login') === 'failed'
+
   return (
     <>
       <a
@@ -99,10 +125,9 @@ function App() {
       >
         본문 바로가기
       </a>
-      <SiteHeader session={session} route={route} logout={logout} />
+      <SiteHeader session={session} route={route} logout={logout} home={home && !error && !loginFailed} />
       <main id="content" tabIndex={-1} ref={content}>
-        {(error ||
-          new URLSearchParams(location.search).get('login') === 'failed') && (
+        {(error || loginFailed) && (
           <p className="notice wrap" role="alert">
             {error ||
               '소셜 로그인을 완료하지 못했습니다. 다시 시도해 주세요.'}
@@ -114,6 +139,7 @@ function App() {
               <a className="button frost" href="#booking">이용권 예매</a>
             </HomeHero>
             <VisitGuide route={route} demo={session?.demoCheckout} />
+            <ExperienceHighlights />
           </>
         ) : (
           <div className="wrap inside">
@@ -150,10 +176,16 @@ function App() {
         )}
       </main>
       <footer>
-        <div className="wrap">
-          <strong>설매 SEOLMAE</strong>
-          <p>미디어아트 전시 · 눈썰매장</p>
-          <a href="#visit">방문 안내 →</a>
+        <div className="wrap footer-inner">
+          <div>
+            <strong>설매 <span lang="en">SEOLMAE</span></strong>
+            <p>미디어아트 전시 · 눈썰매장</p>
+          </div>
+          <nav aria-label="푸터 메뉴">
+            <a href="#experiences">시설 안내</a>
+            <a href="#visit">이용 안내</a>
+            <a href="#booking">이용권 예매</a>
+          </nav>
         </div>
       </footer>
     </>
