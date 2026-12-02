@@ -1,6 +1,6 @@
 import { HomeHero } from './HomeImages'
 import SiteHeader from './SiteHeader'
-import VisitGuide, { FacilityMap, guideRoutes } from './VisitGuide'
+import VisitGuide, { FacilityMap, GuideTabs, guideRoutes } from './VisitGuide'
 import Staff from './Staff'
 import Login from './Login'
 import { createRoot } from 'react-dom/client'
@@ -60,8 +60,8 @@ function App() {
   }, [])
   useEffect(() => {
     if (route === 'facility-map') {
-      const map = document.getElementById('guide-map')
-      if (!map?.contains(document.activeElement)) map?.focus({ preventScroll: true })
+      const map = document.getElementById('facility-map')
+      if (!map?.contains(document.activeElement)) document.getElementById('map-title')?.focus({ preventScroll: true })
       map?.scrollIntoView()
       return
     }
@@ -114,10 +114,16 @@ function App() {
         {home ? (
           <>
             <HomeHero />
-            <FacilityMap />
+            <div id="facility-map">
+              <GuideTabs route={route} />
+              <FacilityMap />
+            </div>
           </>
         ) : guidePage ? (
-          <VisitGuide key={route} route={route} demo={session?.demoCheckout} />
+          <>
+            <GuideTabs route={route} />
+            <VisitGuide key={route} route={route} demo={session?.demoCheckout} />
+          </>
         ) : (
           <div className="wrap inside">
             {!session ? (

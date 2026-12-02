@@ -2,9 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { facilityPages } from './VisitGuide'
 
 const facilityGroups = [
-  { title: '시설 둘러보기', links: [['facility-map', '시설 안내도'], ['experiences', '시설 소개']] },
-  { title: '체험 시설', links: ['media-art', 'snow-sled', 'petting-zoo'] },
-  { title: '편의 시설', links: ['cafe', 'barbecue', 'bungalow', 'parking'] },
+  { title: '시설 안내', links: [['facility-map', '시설 안내도'], ['experiences', '시설 소개'], ...facilityPages.map(({ id }) => id)] },
 ]
 
 const visitGroups = [
