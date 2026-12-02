@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { facilityPages } from './VisitGuide'
 
 function Dropdown({ id, label, openMenu, setOpenMenu, children }) {
@@ -50,6 +50,18 @@ function Dropdown({ id, label, openMenu, setOpenMenu, children }) {
 export default function SiteHeader({ session, route, logout }) {
   const [openMenu, setOpenMenu] = useState(null)
   const header = useRef(null)
+  useLayoutEffect(() => {
+    const element = header.current
+    const rootStyle = document.documentElement.style
+    const measure = () => rootStyle.setProperty('--site-header-height', element.getBoundingClientRect().height + 'px')
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element, { box: 'border-box' })
+    return () => {
+      observer.disconnect()
+      rootStyle.removeProperty('--site-header-height')
+    }
+  }, [])
   useEffect(() => setOpenMenu(null), [route])
   useEffect(() => {
     if (!openMenu) return
