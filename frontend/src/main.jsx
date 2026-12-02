@@ -60,7 +60,7 @@ function App() {
   useEffect(() => {
     if (guideRoutes.includes(route)) {
       const target = document.getElementById(route === 'directions' ? 'guide-directions' : 'guide')
-      target?.focus({ preventScroll: true })
+      if (!target?.contains(document.activeElement)) target?.focus({ preventScroll: true })
       target?.scrollIntoView()
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' })

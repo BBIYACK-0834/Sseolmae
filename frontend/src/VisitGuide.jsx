@@ -104,20 +104,24 @@ export default function VisitGuide({ route, demo }) {
   const facility = facilityPages.find(item => item.id === route)
   return (
     <section id="guide" className="wrap visit-guide" aria-label="시설 및 이용 안내" tabIndex={-1}>
-      <nav className="guide-tabs" aria-label="하단 안내 메뉴">
-        <a href="#experiences" aria-current={!operating ? 'page' : undefined}>시설 안내</a>
-        <a href="#visit" aria-current={operating ? 'page' : undefined}>이용 안내</a>
-      </nav>
-      <div key={facility?.id || (operating ? 'operating' : 'map')} className="guide-content">
-        {operating ? <OperatingGuide directions={route === 'directions'} demo={demo} /> : facility ? (
-          <article className="facility-detail">
-            <a className="text-link" href="#experiences">← 시설 안내도로 돌아가기</a>
-            <h2>{facility.name}</h2>
-            {facility.scene !== undefined && <img src={defaultScenes[facility.scene].src} alt="" />}
-            <p>{facility.detail}</p>
-            {facility.scene !== undefined && <a className="button" href={'#booking-' + facility.id}>이용권 예매</a>}
-          </article>
-        ) : <FacilityMap />}
+      <div className="guide-panel">
+        <div className="guide-panel-header">
+          <nav className="guide-tabs" aria-label="하단 안내 메뉴">
+            <a href="#experiences" aria-current={!operating ? 'page' : undefined}>시설 안내</a>
+            <a href="#visit" aria-current={operating ? 'page' : undefined}>이용 안내</a>
+          </nav>
+        </div>
+        <div key={facility?.id || (operating ? 'operating' : 'map')} className="guide-content">
+          {operating ? <OperatingGuide directions={route === 'directions'} demo={demo} /> : facility ? (
+            <article className="facility-detail">
+              <a className="text-link" href="#experiences">← 시설 안내도로 돌아가기</a>
+              <h2>{facility.name}</h2>
+              {facility.scene !== undefined && <img src={defaultScenes[facility.scene].src} alt="" />}
+              <p>{facility.detail}</p>
+              {facility.scene !== undefined && <a className="button" href={'#booking-' + facility.id}>이용권 예매</a>}
+            </article>
+          ) : <FacilityMap />}
+        </div>
       </div>
     </section>
   )
