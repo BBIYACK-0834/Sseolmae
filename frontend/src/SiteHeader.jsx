@@ -81,8 +81,9 @@ function Dropdown({ id, label, openMenu, setOpenMenu, wide = false, children }) 
   )
 }
 
-export default function SiteHeader({ session, route, logout }) {
+export default function SiteHeader({ session, route, logout, overHero }) {
   const [openMenu, setOpenMenu] = useState(null)
+  const [atPageTop, setAtPageTop] = useState(() => window.scrollY < 16)
   const header = useRef(null)
   useLayoutEffect(() => {
     const element = header.current
@@ -96,6 +97,13 @@ export default function SiteHeader({ session, route, logout }) {
       rootStyle.removeProperty('--site-header-height')
     }
   }, [])
+  useEffect(() => {
+    if (!overHero) return
+    const sync = () => setAtPageTop(window.scrollY < 16)
+    sync()
+    window.addEventListener('scroll', sync, { passive: true })
+    return () => window.removeEventListener('scroll', sync)
+  }, [overHero])
   useEffect(() => setOpenMenu(null), [route])
   useEffect(() => {
     if (!openMenu) return
@@ -108,7 +116,7 @@ export default function SiteHeader({ session, route, logout }) {
 
   const dropdown = { openMenu, setOpenMenu }
   return (
-    <header ref={header} className="site-header">
+    <header ref={header} className={'site-header' + (overHero && atPageTop && !openMenu ? ' over-hero' : '')}>
       <div className="wrap navbar">
         <a className="wordmark" href="#home">
           <span className="mark" aria-hidden="true">✳</span> 설매 <small>SEOLMAE</small>

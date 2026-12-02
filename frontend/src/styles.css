@@ -60,10 +60,15 @@ a {
   position: sticky;
   top: 0;
   z-index: 5;
-  border-top: 2px solid var(--accent);
-  background: #242829;
-  color: #f4f6f6;
-  box-shadow: 0 1px 0 #ffffff18;
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 0 1px 0 var(--line);
+  transition: background-color 180ms ease-out, color 180ms ease-out;
+}
+.site-header.over-hero {
+  background: #101c2370;
+  color: #fff;
+  box-shadow: 0 1px 0 #ffffff45;
 }
 .site-header:has(.nav-mega:not([hidden]))::after {
   content: '';
@@ -96,9 +101,10 @@ nav,
   letter-spacing: 0.14em;
 }
 .mark {
-  color: #a9ded4;
+  color: var(--accent);
   font-size: 29px;
 }
+.over-hero .mark { color: #fff; }
 .navbar nav {
   align-self: stretch;
   gap: 2px;
@@ -127,10 +133,11 @@ nav,
 .nav-trigger:hover,
 .nav-trigger[aria-expanded="true"],
 .navbar nav > a:hover {
-  background: #373e40;
-  color: #fff;
+  background: var(--ice);
+  color: var(--accent);
 }
-.navbar nav > .nav-booking { background: #151a1b; }
+.over-hero .navbar nav > a:not(.nav-booking):hover { background: #ffffff26; color: #fff; }
+.navbar nav > .nav-booking { background: var(--accent); color: #fff; }
 .navbar nav > .nav-booking:hover,
 .navbar nav > .nav-booking[aria-current] { background: var(--accent-hover); }
 .navbar :is(.nav-trigger, .nav-booking):focus-visible { outline-offset: -4px; }
@@ -204,14 +211,16 @@ nav,
 .nav-panel :is(a, button):hover { background: #e5f1ef; }
 .account {
   padding: 8px 13px;
-  border: 1px solid #f4f6f66b;
+  border: 1px solid var(--line);
   border-radius: 4px;
   color: inherit;
   background: transparent;
   font-size: 14px;
   white-space: nowrap;
 }
-.account:hover, .account[aria-expanded="true"] { background: #373e40; }
+.account:hover, .account[aria-expanded="true"] { background: var(--ice); }
+.over-hero .account { border-color: #ffffff83; background: #101c233d; }
+.over-hero .account:hover { background: #ffffff26; }
 .hero {
   --hero-gutter: max(28px, calc((100% - 1320px) / 2));
   position: relative;
@@ -223,6 +232,10 @@ nav,
   align-items: end;
   min-height: calc(100vh - var(--site-header-height, var(--header-height)));
   min-height: calc(100svh - var(--site-header-height, var(--header-height)));
+}
+main > .hero:first-child {
+  margin-block-start: calc(-1 * var(--site-header-height, var(--header-height)));
+  min-height: 100svh;
 }
 .hero-media,
 .hero-media img,
@@ -356,7 +369,7 @@ nav,
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
   .nav-panel { animation: none; }
-  .hero-media img, .hero .frost, .hero-progress span { transition: none; }
+  .hero-media img, .hero .frost, .hero-progress span, .site-header { transition: none; }
 }
 .button,
 button {
