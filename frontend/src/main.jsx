@@ -55,9 +55,11 @@ function App() {
   const bookingPage = bookingTypes.has(route)
   const needsBookingLogin = bookingPage && session && !session.userId
   const paymentPage = result && (route === 'result' || route === 'booking')
+  const accountPage = ['login', 'signup', 'login-after-signup'].includes(route)
   const loginFailed = new URLSearchParams(location.search).get('login') === 'failed'
-  const bookingHero = bookingPage && session?.userId && !paymentPage && !error && !loginFailed
-  const heroId = home && !error && !loginFailed ? 'home-hero' : bookingHero ? 'booking-hero' : null
+  const bookingHero = bookingPage && session?.userId && !paymentPage
+  const authHero = session && !session.userId && (accountPage || needsBookingLogin || paymentPage || route === 'mine')
+  const heroId = error || loginFailed ? null : home ? 'home-hero' : bookingHero ? 'booking-hero' : authHero ? 'auth-hero' : null
   useEffect(() => {
     const sync = () => setRoute(section())
     const expire = () => {
@@ -137,7 +139,7 @@ function App() {
         본문 바로가기
       </a>
       <SiteHeader session={session} route={route} logout={logout} heroId={heroId} />
-      <main id="content" className={bookingHero ? 'booking-hero-page' : undefined} tabIndex={-1} ref={content}>
+      <main id="content" className={heroId ? heroId + '-page' : undefined} tabIndex={-1} ref={content}>
         {(error || loginFailed) && (
           <p className="notice wrap" role="alert">
             {error ||
@@ -180,7 +182,7 @@ function App() {
               session.staff ? <Staff session={session}/> : <p>운영자 권한이 필요합니다.</p>
             ) : route === 'mine' ? (
               <MyBookings session={session} />
-            ) : ['login','signup','login-after-signup'].includes(route) ? (
+            ) : accountPage ? (
               session.userId ? (
                 <MyBookings session={session} />
               ) : (

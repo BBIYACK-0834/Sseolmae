@@ -1,14 +1,17 @@
 import { useState } from 'react'
 import { request } from './api'
+import AuthLayout, { SignupComplete, SignupGuide } from './AuthLayout'
 
-const providers = [['google', '구글'], ['kakao', '카카오'], ['naver', '네이버']]
+const providers = [['google', '구글', 'G'], ['kakao', '카카오', 'K'], ['naver', '네이버', 'N']]
 
 export default function Login({ session, signup = false }) {
+  const [step, setStep] = useState(0)
   const [confirmation, setConfirmation] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
   async function submit(event) {
     event.preventDefault()
     if (busy) return
@@ -17,38 +20,83 @@ export default function Login({ session, signup = false }) {
     try {
       if (signup) {
         if (password !== confirmation) throw new Error('비밀번호 확인이 일치하지 않습니다.')
-        await request('/auth/register', {method:'POST', csrf:session.csrf, body:{email:email.trim(),password}})
+        await request('/auth/register', { method: 'POST', csrf: session.csrf, body: { email: email.trim(), password } })
         setConfirmation('')
         setPassword('')
-        location.hash = 'login-after-signup'
+        setStep(2)
       } else {
-        await request('/auth/login', {method:'POST', csrf:session.csrf, body:new URLSearchParams({email:email.trim(),password})})
+        await request('/auth/login', { method: 'POST', csrf: session.csrf, body: new URLSearchParams({ email: email.trim(), password }) })
         const next = sessionStorage.getItem('payment-return') ? 'result' : location.hash === '#mine' ? 'mine' : 'booking'
         history.replaceState(null, '', '/#' + next)
         location.reload()
       }
-    } catch(e) { setError(e.message) }
-    finally { setBusy(false) }
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setBusy(false)
+    }
   }
-  return <section className="panel login auth-panel">
-    <h2>{signup ? '회원가입' : '로그인'}</h2>
-    <form onSubmit={submit}>
-      <h3>{signup ? '이메일로 가입' : '기본 로그인'}</h3>
+
+  const form = (
+    <form className="auth-card" onSubmit={submit} aria-labelledby="auth-form-title">
+      <h2 id="auth-form-title" tabIndex={-1}>{signup ? '계정 정보' : '기본 로그인'}</h2>
       <fieldset disabled={busy}>
-        <label>{signup ? '이메일' : '이메일 또는 개발자 아이디'}<input type={signup ? 'email' : 'text'} autoComplete="username" required maxLength="254" value={email} onChange={e=>setEmail(e.target.value)}/></label>
-        <label>비밀번호<input type="password" autoComplete={signup?'new-password':'current-password'} required minLength={signup?10:undefined} maxLength="128" value={password} onChange={e=>setPassword(e.target.value)}/></label>
-        {signup && <label>비밀번호 확인<input type="password" required autoComplete="new-password" value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label>}
-        {signup && <p className="hint">비밀번호는 10~128자로 입력해 주세요.</p>}
+        <label>
+          {signup ? '이메일' : '이메일 또는 개발자 아이디'}
+          <input type={signup ? 'email' : 'text'} name="email" autoComplete="username" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} />
+        </label>
+        <label>
+          비밀번호
+          <input type="password" name="password" autoComplete={signup ? 'new-password' : 'current-password'} aria-describedby={signup ? 'auth-password-hint' : undefined} required minLength={signup ? 10 : undefined} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} />
+        </label>
+        {signup && (
+          <>
+            <p className="auth-hint" id="auth-password-hint">비밀번호는 10~128자로 설정해 주세요.</p>
+            <label>
+              비밀번호 확인
+              <input type="password" name="password-confirmation" autoComplete="new-password" required maxLength={128} value={confirmation} onChange={e => setConfirmation(e.target.value)} />
+            </label>
+          </>
+        )}
         {error && <p role="alert" className="notice">{error}</p>}
-        {location.hash === '#login-after-signup' && <p role="status">가입 요청을 처리했습니다. 이메일과 비밀번호로 로그인해 주세요.</p>}
-        <button className="primary-auth" type="submit">{busy?'처리 중…':signup?'회원가입':'로그인'}</button>
-        <a className="auth-switch" href={signup?'#login':'#signup'}>{signup?'로그인으로 돌아가기':'이메일 회원가입'}</a>
+        {signup ? (
+          <div className="auth-actions">
+            <button type="button" className="auth-secondary" onClick={() => { setError(''); setStep(0) }}>이전</button>
+            <button type="submit" className="auth-primary">{busy ? '처리 중…' : '가입하기'}</button>
+          </div>
+        ) : (
+          <button type="submit" className="auth-primary">{busy ? '처리 중…' : '로그인'}</button>
+        )}
       </fieldset>
+      {!signup && <a className="auth-switch" href="#signup">이메일 회원가입</a>}
     </form>
-    {!signup && <div className="social-auth"><h3>소셜 로그인</h3>
-      {providers.map(([id,name]) => session.oauthProviders?.includes(id)
-        ? <a key={id} className={'button social '+id} href={'/oauth2/authorization/'+id}>{name}로 계속하기</a>
-        : <button key={id} type="button" className="social unavailable" disabled>{name} 로그인 · 준비 중</button>)}
-    </div>}
-  </section>
+  )
+
+  if (signup) return (
+    <AuthLayout step={step}>
+      {step === 0 ? <SignupGuide onNext={() => setStep(1)} /> : step === 1 ? form : <SignupComplete />}
+    </AuthLayout>
+  )
+
+  return (
+    <AuthLayout>
+      <div className="auth-login-grid">
+        {form}
+        <section className="auth-card" aria-labelledby="social-auth-title">
+          <h2 id="social-auth-title">소셜 로그인</h2>
+          <div className="auth-providers">
+            {providers.map(([id, name, mark]) => {
+              const text = <><span aria-hidden="true">{mark}</span>{name}로 계속하기</>
+              const className = `auth-provider ${id}`
+              return session.oauthProviders?.includes(id) ? (
+                <a key={id} className={className} href={'/oauth2/authorization/' + id}>{text}</a>
+              ) : (
+                <button key={id} className={className} type="button" disabled>{text}<small>준비 중</small></button>
+              )
+            })}
+          </div>
+        </section>
+      </div>
+    </AuthLayout>
+  )
 }
