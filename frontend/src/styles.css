@@ -775,40 +775,78 @@ footer a:hover { text-decoration: underline; }
 .facility-photo-controls :is(button, a):hover { color: var(--accent); }
 .facility-photo-controls :focus-visible { outline-offset: -3px; }
 .facility-map-section {
-  width: min(calc(100% - 32px), 960px);
+  width: min(calc(100% - 32px), 1180px);
   margin-block-start: clamp(40px, 7vw, 96px);
-  text-align: center;
+}
+.facility-map-section h2 {
+  font-size: clamp(26px, 3vw, 38px);
+  letter-spacing: -0.04em;
+}
+.facility-map-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(180px, 21vw, 238px);
+  align-items: start;
+  gap: clamp(18px, 3vw, 36px);
+  margin-block-start: 22px;
+  padding: clamp(12px, 2.5vw, 28px);
+  border: 1px solid #e3e8e3;
+  border-radius: 18px;
+  background: #fafbf8;
 }
 .facility-map {
   position: relative;
-  width: min(100%, 780px);
-  aspect-ratio: 700 / 660;
-  margin: 20px auto 0;
-  border: 1px solid #c8d5c0;
-  border-radius: 4px;
+  border-radius: 12px;
+  background: #f7f5ea;
   overflow: hidden;
 }
-.map-drawing { display: block; width: 100%; height: 100%; }
+.map-drawing { display: block; width: 100%; height: auto; }
 .map-pin {
   position: absolute;
   display: grid;
   place-items: center;
   transform: translate(-50%, -50%);
-  min-height: 38px;
-  max-width: 150px;
-  padding: 4px 10px;
-  border: 2px solid white;
-  border-radius: 10px;
-  text-align: center;
-  word-break: keep-all;
-  line-height: 1.2;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: white;
   font-weight: 800;
-  font-size: clamp(11px, 2.4vw, 15px);
-  color: var(--pin-ink);
-  background: var(--pin);
-  box-shadow: 0 3px 9px #20392e54;
 }
-.map-pin:hover { z-index: 1; filter: brightness(1.12); }
+.map-pin::before {
+  position: absolute;
+  z-index: -1;
+  inset: 4px;
+  border: 2px solid white;
+  border-radius: inherit;
+  background: var(--pin);
+  box-shadow: 0 2px 6px #132a2752;
+  content: '';
+}
+.map-pin:is(:hover, :focus-visible) { z-index: 1; filter: brightness(1.12); }
+.facility-map-key { display: block; min-width: 0; padding-block: clamp(6px, 1vw, 12px); }
+.facility-map-key h3 { font-size: 1rem; margin-block-end: 8px; }
+.facility-map-key ol { list-style: none; margin: 0; padding: 0; }
+.facility-map-key li + li { border-top: 1px solid #e3e8e3; }
+.facility-map-key a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding-block: 8px;
+  font-size: .9375rem;
+  font-weight: 650;
+}
+.facility-map-key a:hover { color: var(--accent); }
+.map-key-number {
+  flex: 0 0 25px;
+  display: grid;
+  place-items: center;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--pin);
+  color: white;
+  font-size: .8125rem;
+  font-weight: 750;
+}
 .facility-detail h2 { margin-top: 15px; }
 .facility-detail img {
   display: block;
@@ -878,8 +916,9 @@ footer a:hover { text-decoration: underline; }
 .ticket-details dt { font-weight: 700; }
 .ticket-details dd { margin: 0; overflow-wrap: anywhere; }
 .package-manager { padding-block: 22px; border-bottom: 1px solid #dce6eb; }
-@media (max-width: 520px) {
-  .map-pin { min-height: 33px; padding: 4px 6px; max-width: 90px; }
+@media (max-width: 740px) {
+  .facility-map-board { grid-template-columns: 1fr; }
+  .map-pin::before { inset: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .guide-content { animation: none; }
