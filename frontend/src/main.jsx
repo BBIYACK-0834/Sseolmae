@@ -1,10 +1,10 @@
 import { HomeHero } from './HomeImages'
 import SiteHeader from './SiteHeader'
-import VisitGuide, { FacilityMap, GuideTabs, guideRoutes } from './VisitGuide'
+import VisitGuide, { FacilityMap, GuideTabs, OperatingGuide, guideRoutes } from './VisitGuide'
 import Staff from './Staff'
 import Login from './Login'
 import { createRoot } from 'react-dom/client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { request } from './api'
 import ReservationForm, {
   MyBookings,
@@ -40,7 +40,8 @@ function App() {
   const [session, setSession] = useState(null)
   const [error, setError] = useState('')
   const content = useRef(null)
-  const home = route === 'home' || route === 'facility-map'
+  const inpageGuide = route === 'facility-map' || route === 'visit'
+  const home = route === 'home' || inpageGuide
   const guidePage = guideRoutes.includes(route)
   useEffect(() => {
     const sync = () => setRoute(section())
@@ -58,16 +59,16 @@ function App() {
       window.removeEventListener('hashchange', sync)
     }
   }, [])
-  useEffect(() => {
-    if (route === 'facility-map') {
-      const map = document.getElementById('facility-map')
-      if (!map?.contains(document.activeElement)) document.getElementById('map-title')?.focus({ preventScroll: true })
-      map?.scrollIntoView()
+  useLayoutEffect(() => {
+    if (inpageGuide) {
+      const guide = document.getElementById('home-guide')
+      if (!guide?.contains(document.activeElement)) guide?.querySelector('[data-guide-heading]')?.focus({ preventScroll: true })
+      guide?.scrollIntoView({ behavior: 'instant' })
       return
     }
     if (guidePage) content.current?.focus({ preventScroll: true })
     window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [route, guidePage])
+  }, [route, guidePage, inpageGuide])
 
   useEffect(() => {
     if (home || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -114,15 +115,15 @@ function App() {
         {home ? (
           <>
             <HomeHero />
-            <div id="facility-map">
+            <div id="home-guide">
               <GuideTabs route={route} />
-              <FacilityMap />
+              {route === 'visit' ? <OperatingGuide demo={session?.demoCheckout} /> : <FacilityMap />}
             </div>
           </>
         ) : guidePage ? (
           <>
             <GuideTabs route={route} />
-            <VisitGuide key={route} route={route} demo={session?.demoCheckout} />
+            <VisitGuide key={route} route={route} />
           </>
         ) : (
           <div className="wrap inside">

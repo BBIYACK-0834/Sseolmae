@@ -14,18 +14,33 @@ const otherFacilities = [
   { id: 'bungalow', name: '방갈로', detail: '위치와 상세 이용 정보는 추후 안내합니다.' },
 ]
 export const facilityPages = [...facilities, ...otherFacilities]
-export const guideRoutes = ['experiences', 'visit', 'directions', ...facilityPages.map(({ id }) => id)]
+export const guideRoutes = ['experiences', 'directions', ...facilityPages.map(({ id }) => id)]
 const featuredFacilities = facilities.filter(({ scene }) => scene !== undefined)
 const won = value => value.toLocaleString('ko-KR') + '원'
 
 export function GuideTabs({ route }) {
   const usingGuide = route === 'visit' || route === 'directions'
 
+  function keepCurrentTab(event) {
+    if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) event.preventDefault()
+  }
+
   return (
     <nav className="guide-tabs" aria-label="시설 및 이용 안내 메뉴">
-      <a href="#facility-map" aria-current={!usingGuide ? 'page' : undefined}>시설 안내</a>
-      <a href="#visit" aria-current={usingGuide ? 'page' : undefined}>이용 안내</a>
+      <a href="#facility-map" aria-current={!usingGuide ? 'page' : undefined}
+        onClick={route === 'home' || route === 'facility-map' ? keepCurrentTab : undefined}>시설 안내도</a>
+      <a href="#visit" aria-current={usingGuide ? 'page' : undefined}
+        onClick={route === 'visit' ? keepCurrentTab : undefined}>이용 안내</a>
     </nav>
+  )
+}
+
+function GuideIntro({ id, title, description }) {
+  return (
+    <header className="guide-intro wrap">
+      <h2 id={id} data-guide-heading tabIndex={-1}>{title}</h2>
+      <p>{description}</p>
+    </header>
   )
 }
 
@@ -58,10 +73,9 @@ function FacilityShowcase() {
 
 export function FacilityMap() {
   return (
-    <section id="guide-map" className="wrap facility-map-section" aria-labelledby="map-title">
-      <h2 id="map-title" tabIndex={-1}>시설 안내도</h2>
-      <p className="guide-hint">지도에서 시설 이름을 누르면 상세 안내를 볼 수 있어요.</p>
-      <div className="facility-map-board">
+    <section id="guide-map" className="facility-map-section" aria-labelledby="map-title">
+      <GuideIntro id="map-title" title="시설 안내도" description="지도에서 시설 이름을 누르면 상세 안내를 볼 수 있어요." />
+      <div className="wrap facility-map-board">
         <div className="facility-map">
           <img className="map-drawing" src="/art/facility-map.webp" alt="" width="1536" height="1024" loading="lazy" />
           {facilities.map(({ id, name, x, y, color, side }) => (
@@ -108,7 +122,7 @@ function DetailBackLink() {
   )
 }
 
-function OperatingGuide({ demo }) {
+export function OperatingGuide({ demo }) {
   const [prices, setPrices] = useState([])
   useEffect(() => {
     const controller = new AbortController()
@@ -117,35 +131,40 @@ function OperatingGuide({ demo }) {
   }, [])
 
   return (
-    <section className="operating-guide" aria-labelledby="use-guide-heading">
-      <h1 id="use-guide-heading">이용 안내</h1>
-      <article>
-        <h2>운영 시간</h2>
-        <p>운영 시간은 확정 후 안내합니다. 예매 화면에서 운영 날짜와 회차를 확인할 수 있어요.</p>
-        <a className="text-link" href="#booking">예매 가능한 날짜 보기 →</a>
-      </article>
-      <article>
-        <h2>가격표</h2>
-        <p>{demo ? '시연용 패키지별 1인 기준 요금' : '패키지별 1인 기준 요금'}</p>
-        <table>
-          <thead><tr><th scope="col">패키지</th><th scope="col">성인</th><th scope="col">어린이</th></tr></thead>
-          <tbody>{prices.map(offer => <tr key={offer.id}><th scope="row">{offer.name}</th><td>{won(offer.adultPrice)}</td><td>{won(offer.childPrice)}</td></tr>)}
-            {!prices.length && <tr><td colSpan={3}>현재 표시할 요금이 없습니다.</td></tr>}
-          </tbody>
-        </table>
-      </article>
-      <a className="text-link" href="#directions">오시는 길 보기</a>
+    <section aria-labelledby="use-guide-heading">
+      <GuideIntro id="use-guide-heading" title="이용 안내" description="방문 전에 운영 일정과 이용 요금을 확인해 주세요." />
+      <div className="facility-panorama visit-guide-panorama">
+        <img src={defaultScenes[1].src} alt="" width="1536" height="864" loading="lazy" />
+      </div>
+      <div className="wrap guide-content operating-guide">
+        <article>
+          <h3>운영 시간</h3>
+          <p>운영 시간은 확정 후 안내합니다. 예매 화면에서 운영 날짜와 회차를 확인할 수 있어요.</p>
+          <a className="text-link" href="#booking">예매 가능한 날짜 보기 →</a>
+        </article>
+        <article>
+          <h3>가격표</h3>
+          <p>{demo ? '시연용 패키지별 1인 기준 요금' : '패키지별 1인 기준 요금'}</p>
+          <table>
+            <thead><tr><th scope="col">패키지</th><th scope="col">성인</th><th scope="col">어린이</th></tr></thead>
+            <tbody>{prices.map(offer => <tr key={offer.id}><th scope="row">{offer.name}</th><td>{won(offer.adultPrice)}</td><td>{won(offer.childPrice)}</td></tr>)}
+              {!prices.length && <tr><td colSpan={3}>현재 표시할 요금이 없습니다.</td></tr>}
+            </tbody>
+          </table>
+        </article>
+        <a className="text-link" href="#directions">오시는 길 보기</a>
+      </div>
     </section>
   )
 }
 
-export default function VisitGuide({ route, demo }) {
+export default function VisitGuide({ route }) {
   if (route === 'experiences') return <FacilityShowcase />
   const facility = facilityPages.find(item => item.id === route)
 
   return (
     <div className="wrap inside guide-content">
-      {route === 'visit' ? <OperatingGuide demo={demo} /> : route === 'directions' ? (
+      {route === 'directions' ? (
         <article className="facility-detail">
           <h1>오시는 길</h1>
           <h2>위치 및 주차 안내</h2>

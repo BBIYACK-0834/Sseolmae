@@ -21,7 +21,15 @@ function MenuColumns({ groups, route }) {
               const [id, name] = typeof link === 'string'
                 ? [link, facilityPages.find(page => page.id === link).name]
                 : link
-              return <li key={id}><a href={'#' + id} aria-current={route === id ? 'page' : undefined}>{name}</a></li>
+              return (
+                <li key={id}>
+                  <a href={'#' + id} aria-current={route === id ? 'page' : undefined} onClick={() => {
+                    if (route === id && (id === 'facility-map' || id === 'visit')) {
+                      document.getElementById('home-guide')?.scrollIntoView({ behavior: 'instant' })
+                    }
+                  }}>{name}</a>
+                </li>
+              )
             })}
           </ul>
         </div>

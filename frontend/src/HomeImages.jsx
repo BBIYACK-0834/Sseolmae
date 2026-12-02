@@ -11,7 +11,7 @@ const slideDelay = 6000
 function ExploreButton() {
   const drag = useRef(null)
   const dragged = useRef(false)
-  const explore = () => document.getElementById('facility-map')?.scrollIntoView({
+  const explore = () => document.getElementById('home-guide')?.scrollIntoView({
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
   })
 
@@ -35,7 +35,7 @@ function ExploreButton() {
       }}
       onLostPointerCapture={() => { drag.current = null }}
       onClick={event => {
-        if (event.detail === 0) document.getElementById('map-title')?.focus({ preventScroll: true })
+        if (event.detail === 0) document.querySelector('#home-guide [data-guide-heading]')?.focus({ preventScroll: true })
         if (event.detail === 0 || !dragged.current) explore()
       }}
     >
