@@ -6,6 +6,7 @@
 erDiagram
     VENUE_USER ||--o| LOCAL_CREDENTIAL : authenticates
     VENUE_USER ||--o{ BOOKING : places
+    VENUE_USER ||--o{ NOTICE : publishes
     VISIT_SLOT ||--o{ BOOKING : reserves
     TICKET_PACKAGE o|--o{ BOOKING : selects
     BOOKING ||--o| PAYMENT : authorizes
@@ -60,6 +61,13 @@ erDiagram
         timestamptz next_check_at
         timestamptz approved_at
     }
+    NOTICE {
+        uuid id PK
+        varchar title
+        varchar body
+        timestamptz created_at
+        uuid author_id FK
+    }
 ```
 
 | 테이블 | 관계 및 제약 |
@@ -70,6 +78,7 @@ erDiagram
 | TICKET_PACKAGE | 패키지 이름·회차 종류·성인 및 어린이 단가·판매 상태. 같은 종류의 패키지는 해당 회차 정원을 공유 |
 | BOOKING | 회원과 회차를 참조. 신규 패키지 예약은 패키지 ID와 구매 시점 이름을 함께 저장. 회원별 request_id가 같은 요청의 중복 예약을 방지. 예약 시점의 합계 금액을 보관 |
 | PAYMENT | 예약당 승인 시도 한 건. 결제 키 중복 방지. 승인 시각은 결제사 확인 전까지 비어 있음 |
+| NOTICE | 공지 제목·본문·게시 시각과 작성자 UUID 저장. 공개 조회 응답에는 작성자 UUID를 포함하지 않음 |
 
 **좌석과 확정** — 예약 시 DB에서 회차를 잠그고 잔여 좌석을 다시 계산한다. 결제 대기 좌석은 최대 10분 동안 확보한다. 유효기한이 지나면 조회 결과에 EXPIRED로 표시되고 잔여석으로 돌아간다. 결제 승인 확인 중인 PROCESSING 좌석과 확정 좌석은 계속 차감한다.
 

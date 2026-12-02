@@ -83,9 +83,8 @@ function Dropdown({ id, label, openMenu, setOpenMenu, wide = false, children }) 
   )
 }
 
-export default function SiteHeader({ session, route, logout, overHero }) {
+export default function SiteHeader({ session, route, logout }) {
   const [openMenu, setOpenMenu] = useState(null)
-  const [overImage, setOverImage] = useState(() => window.scrollY < 16)
   const header = useRef(null)
   useLayoutEffect(() => {
     const element = header.current
@@ -99,20 +98,6 @@ export default function SiteHeader({ session, route, logout, overHero }) {
       rootStyle.removeProperty('--site-header-height')
     }
   }, [])
-  useLayoutEffect(() => {
-    if (!overHero) return
-    const imageSection = document.getElementById('home-hero')
-    const sync = () => setOverImage(Boolean(imageSection && imageSection.getBoundingClientRect().bottom > header.current.offsetHeight))
-    sync()
-    window.addEventListener('scroll', sync, { passive: true })
-    const observer = new ResizeObserver(sync)
-    if (imageSection) observer.observe(imageSection)
-    observer.observe(header.current)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('scroll', sync)
-    }
-  }, [overHero])
   useEffect(() => setOpenMenu(null), [route])
   useEffect(() => {
     if (!openMenu) return
@@ -125,10 +110,7 @@ export default function SiteHeader({ session, route, logout, overHero }) {
 
   const dropdown = { openMenu, setOpenMenu }
   return (
-    <header
-      ref={header}
-      className={'site-header' + (overHero && overImage ? ' over-hero' : '')}
-    >
+    <header ref={header} className="site-header">
       <div className="wrap navbar">
         <a className="wordmark" href="#home">
           <span className="mark" aria-hidden="true">✳</span> 설매 <small>SEOLMAE</small>
@@ -141,6 +123,7 @@ export default function SiteHeader({ session, route, logout, overHero }) {
             <Dropdown id="visit" label="이용 안내" wide {...dropdown}>
               <MenuColumns groups={visitGroups} route={route} />
             </Dropdown>
+            <a className="nav-notices" href="#notices" aria-current={route === 'notices' || route.startsWith('notice-') ? 'page' : undefined}>공지사항</a>
           </div>
           {session?.staff && <a className="nav-staff" href="#staff">운영 관리</a>}
           <a className="nav-booking" href="#booking" aria-current={route.startsWith('booking') ? 'page' : undefined}>시설 예약</a>
@@ -151,7 +134,7 @@ export default function SiteHeader({ session, route, logout, overHero }) {
             <button type="button" onClick={logout}>로그아웃</button>
           </Dropdown>
         ) : (
-          <a className="account guest-account" href="#login">로그인</a>
+          <a className="account guest-account" href="#login" aria-current={route === 'login' ? 'page' : undefined}>로그인</a>
         )}
       </div>
     </header>

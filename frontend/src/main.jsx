@@ -3,6 +3,7 @@ import SiteHeader from './SiteHeader'
 import VisitGuide, { FacilityMap, OperatingGuide, guideRoutes, homeGuideRoutes } from './VisitGuide'
 import Staff from './Staff'
 import Login from './Login'
+import NoticeBoard from './NoticeBoard'
 import { createRoot } from 'react-dom/client'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { request } from './api'
@@ -43,6 +44,7 @@ function App() {
   const inpageGuide = homeGuideRoutes.includes(route)
   const home = route === 'home' || inpageGuide
   const guidePage = guideRoutes.includes(route)
+  const noticePage = route === 'notices' || route.startsWith('notice-')
   useEffect(() => {
     const sync = () => setRoute(section())
     const expire = () => {
@@ -66,9 +68,9 @@ function App() {
       guide?.scrollIntoView({ behavior: 'instant' })
       return
     }
-    if (guidePage) content.current?.focus({ preventScroll: true })
+    if (guidePage || noticePage) content.current?.focus({ preventScroll: true })
     window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [route, guidePage, inpageGuide])
+  }, [route, guidePage, inpageGuide, noticePage])
 
   useEffect(() => {
     if (home || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -104,7 +106,7 @@ function App() {
       >
         본문 바로가기
       </a>
-      <SiteHeader session={session} route={route} logout={logout} overHero={home && !error && !loginFailed} />
+      <SiteHeader session={session} route={route} logout={logout} />
       <main id="content" tabIndex={-1} ref={content}>
         {(error || loginFailed) && (
           <p className="notice wrap" role="alert">
@@ -122,6 +124,8 @@ function App() {
           </>
         ) : guidePage ? (
           <VisitGuide key={route} route={route} />
+        ) : noticePage ? (
+          <NoticeBoard key={route} route={route} session={session} />
         ) : (
           <div className="wrap inside">
             {!session ? (
