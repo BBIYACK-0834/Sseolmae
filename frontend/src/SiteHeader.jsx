@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { facilityPages } from './VisitGuide'
 
 const facilityGroups = [
-  { title: '시설 둘러보기', links: [['facility-map', '시설 안내도']] },
+  { title: '시설 둘러보기', links: [['facility-map', '시설 안내도'], ['experiences', '시설 소개']] },
   { title: '체험 시설', links: ['media-art', 'snow-sled', 'petting-zoo'] },
   { title: '편의 시설', links: ['cafe', 'barbecue', 'bungalow', 'parking'] },
 ]
@@ -81,7 +81,7 @@ function Dropdown({ id, label, openMenu, setOpenMenu, wide = false, children }) 
   )
 }
 
-export default function SiteHeader({ session, route, logout, overHero, palette }) {
+export default function SiteHeader({ session, route, logout, overHero }) {
   const [openMenu, setOpenMenu] = useState(null)
   const [overImage, setOverImage] = useState(() => window.scrollY < 16)
   const header = useRef(null)
@@ -125,8 +125,7 @@ export default function SiteHeader({ session, route, logout, overHero, palette }
   return (
     <header
       ref={header}
-      className={'site-header' + (overHero && overImage && !openMenu ? ' over-hero' : '')}
-      style={palette && { '--hero-nav-bg': palette.background, '--hero-nav-ink': palette.ink }}
+      className={'site-header' + (overHero && overImage ? ' over-hero' : '')}
     >
       <div className="wrap navbar">
         <a className="wordmark" href="#home">

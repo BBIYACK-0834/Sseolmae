@@ -14,7 +14,7 @@ const otherFacilities = [
   { id: 'bungalow', name: '방갈로', detail: '위치와 상세 이용 정보는 추후 안내합니다.' },
 ]
 export const facilityPages = [...facilities, ...otherFacilities]
-export const guideRoutes = ['experiences', 'facility-map', 'visit', 'directions', ...facilityPages.map(({ id }) => id)]
+export const guideRoutes = ['experiences', 'visit', 'directions', ...facilityPages.map(({ id }) => id)]
 const featuredFacilities = facilities.filter(({ scene }) => scene !== undefined)
 const won = value => value.toLocaleString('ko-KR') + '원'
 
@@ -26,7 +26,7 @@ function FacilityShowcase() {
   return (
     <section className="facility-showcase" aria-label="설매 주요 시설">
       <div className="facility-showcase-intro" aria-live="polite" aria-atomic="true">
-        <h2>{facility.name}</h2>
+        <h1>{facility.name}</h1>
         <p>{facility.detail}</p>
       </div>
       <div className="facility-panorama">
@@ -45,7 +45,7 @@ function FacilityShowcase() {
   )
 }
 
-function FacilityMap() {
+export function FacilityMap() {
   return (
     <section id="guide-map" className="wrap facility-map-section" aria-labelledby="map-title" tabIndex={-1}>
       <h2 id="map-title">시설 안내도</h2>
@@ -78,7 +78,7 @@ function FacilityMap() {
   )
 }
 
-function OperatingGuide({ directions, demo }) {
+function OperatingGuide({ demo }) {
   const [prices, setPrices] = useState([])
   useEffect(() => {
     const controller = new AbortController()
@@ -87,7 +87,8 @@ function OperatingGuide({ directions, demo }) {
   }, [])
 
   return (
-    <div className="operating-guide">
+    <section className="operating-guide" aria-labelledby="use-guide-heading">
+      <h1 id="use-guide-heading">이용 안내</h1>
       <article>
         <h2>운영 시간</h2>
         <p>운영 시간은 확정 후 안내합니다. 예매 화면에서 운영 날짜와 회차를 확인할 수 있어요.</p>
@@ -103,40 +104,33 @@ function OperatingGuide({ directions, demo }) {
           </tbody>
         </table>
       </article>
-      <article id="guide-directions" tabIndex={directions ? -1 : undefined}>
-        <h2>위치 및 주차 안내</h2>
-        <p>{import.meta.env.VITE_VISIT_ADDRESS || '정확한 주소와 진입로 정보는 추후 안내합니다.'}</p>
-        <a className="text-link" href="#parking">지도에서 주차장 위치 보기 →</a>
-      </article>
-    </div>
+      <a className="text-link" href="#directions">오시는 길 보기</a>
+    </section>
   )
 }
 
 export default function VisitGuide({ route, demo }) {
-  const operating = route === 'visit' || route === 'directions'
+  if (route === 'experiences') return <FacilityShowcase />
   const facility = facilityPages.find(item => item.id === route)
-  const overview = !operating && !facility
+
   return (
-    <section id="guide" className="visit-guide" aria-label="시설 및 이용 안내" tabIndex={-1}>
-      <div className="guide-panel">
-        <div className="guide-panel-header">
-          <nav className="guide-tabs" aria-label="하단 안내 메뉴">
-            <a href="#experiences" aria-current={!operating ? 'page' : undefined}>시설 안내</a>
-            <a href="#visit" aria-current={operating ? 'page' : undefined}>이용 안내</a>
-          </nav>
-        </div>
-        <div key={facility?.id || (operating ? 'operating' : 'overview')} className={'guide-content' + (overview ? ' guide-overview' : '')}>
-          {operating ? <OperatingGuide directions={route === 'directions'} demo={demo} /> : facility ? (
-            <article className="facility-detail">
-              <a className="text-link" href="#facility-map">← 시설 안내도로 돌아가기</a>
-              <h2>{facility.name}</h2>
-              {facility.scene !== undefined && <img src={defaultScenes[facility.scene].src} alt="" />}
-              <p>{facility.detail}</p>
-              {facility.scene !== undefined && <a className="button" href={'#booking-' + facility.id}>이용권 예매</a>}
-            </article>
-          ) : <><FacilityShowcase /><FacilityMap /></>}
-        </div>
-      </div>
-    </section>
+    <div className="wrap inside guide-content">
+      {route === 'visit' ? <OperatingGuide demo={demo} /> : route === 'directions' ? (
+        <article className="facility-detail">
+          <h1>오시는 길</h1>
+          <h2>위치 및 주차 안내</h2>
+          <p>{import.meta.env.VITE_VISIT_ADDRESS || '정확한 주소와 진입로 정보는 추후 안내합니다.'}</p>
+          <a className="text-link" href="#facility-map">시설 안내도에서 주차장 보기</a>
+        </article>
+      ) : facility && (
+        <article className="facility-detail">
+          <a className="text-link" href="#facility-map">시설 안내도로 돌아가기</a>
+          <h1>{facility.name}</h1>
+          {facility.scene !== undefined && <img src={defaultScenes[facility.scene].src} alt="" />}
+          <p>{facility.detail}</p>
+          {facility.scene !== undefined && <a className="button" href={'#booking-' + facility.id}>이용권 예매</a>}
+        </article>
+      )}
+    </div>
   )
 }

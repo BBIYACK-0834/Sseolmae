@@ -8,47 +8,10 @@ export const defaultScenes = [
 
 const slideDelay = 6000
 
-function readHeaderPalette(image, hero) {
-  const { width, height } = hero.getBoundingClientRect()
-  if (!width || !height || !image.naturalWidth) return null
-
-  // Sample the part of the centered, cover-fitted photo behind the menu.
-  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight)
-  const sampleWidth = width / scale
-  const visibleHeight = height / scale
-  const headerHeight = document.querySelector('.site-header')?.offsetHeight || 86
-  const canvas = document.createElement('canvas')
-  canvas.width = 48
-  canvas.height = 4
-  const context = canvas.getContext('2d', { willReadFrequently: true })
-  if (!context) return null
-
-  try {
-    context.drawImage(image, (image.naturalWidth - sampleWidth) / 2,
-      (image.naturalHeight - visibleHeight) / 2, sampleWidth, Math.min(headerHeight, height) / scale,
-      0, 0, canvas.width, canvas.height)
-    const { data } = context.getImageData(0, 0, canvas.width, canvas.height)
-    const rgb = [0, 0, 0]
-    for (let i = 0; i < data.length; i += 4) {
-      rgb[0] += data[i]
-      rgb[1] += data[i + 1]
-      rgb[2] += data[i + 2]
-    }
-    const average = rgb.map(channel => channel / (data.length / 4))
-    const light = average[0] * 0.2126 + average[1] * 0.7152 + average[2] * 0.0722 >= 155
-    const base = light ? [250, 250, 250] : [10, 20, 27]
-    const tint = light ? 0.28 : 0.56
-    const color = average.map((channel, i) => Math.round(base[i] * (1 - tint) + channel * tint))
-    return { background: `rgb(${color.join(' ')} / 86%)`, ink: light ? '#15282f' : '#fff' }
-  } catch {
-    return null
-  }
-}
-
 function ExploreButton() {
   const drag = useRef(null)
   const dragged = useRef(false)
-  const explore = () => document.getElementById('guide')?.scrollIntoView({
+  const explore = () => document.getElementById('guide-map')?.scrollIntoView({
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
   })
 
@@ -72,7 +35,7 @@ function ExploreButton() {
       }}
       onLostPointerCapture={() => { drag.current = null }}
       onClick={event => {
-        if (event.detail === 0) document.getElementById('guide')?.focus({ preventScroll: true })
+        if (event.detail === 0) document.getElementById('guide-map')?.focus({ preventScroll: true })
         if (event.detail === 0 || !dragged.current) explore()
       }}
     >
@@ -81,8 +44,7 @@ function ExploreButton() {
   )
 }
 
-export function HomeHero({ onPaletteChange }) {
-  const hero = useRef(null)
+export function HomeHero() {
   const [uploads, setUploads] = useState([])
   const [failed, setFailed] = useState([])
   const [selection, setSelection] = useState({ active: 0, previous: 0 })
@@ -119,22 +81,7 @@ export function HomeHero({ onPaletteChange }) {
   const scenes = available.length ? available : defaultScenes
   const total = scenes.length
   const index = selection.active % total
-  const activeSource = scenes[index].src
   const playing = total > 1 && !paused && !reduceMotion && visible
-
-  useEffect(() => {
-    const element = hero.current
-    const image = element.querySelector('.hero-media .is-active')
-    const update = () => onPaletteChange(readHeaderPalette(image, element))
-    const observer = new ResizeObserver(update)
-    observer.observe(element)
-    image.addEventListener('load', update)
-    update()
-    return () => {
-      observer.disconnect()
-      image.removeEventListener('load', update)
-    }
-  }, [activeSource, onPaletteChange])
 
   useEffect(() => {
     if (!playing) return
@@ -148,7 +95,7 @@ export function HomeHero({ onPaletteChange }) {
 
   const neighbors = new Set([index, selection.previous % total, (index + 1) % total, (index + total - 1) % total])
   return (
-    <section ref={hero} id="home-hero" className="hero" aria-label="설매 둘러보기">
+    <section id="home-hero" className="hero" aria-label="설매 둘러보기">
       <div className="hero-media" aria-hidden="true">
         {scenes.map((scene, i) => neighbors.has(i) && (
           <img

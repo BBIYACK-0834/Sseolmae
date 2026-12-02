@@ -60,13 +60,13 @@ a {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: #fff;
-  color: var(--navy);
-  transition: background-color 220ms ease-out, color 220ms ease-out;
+  background: #000;
+  color: #fff;
+  transition: background-color 220ms ease-out;
 }
-.site-header.over-hero {
-  background: var(--hero-nav-bg, #17232ebd);
-  color: var(--hero-nav-ink, #fff);
+.site-header.over-hero { background: transparent; }
+.site-header.over-hero :is(.wordmark, .nav-trigger, .nav-staff, .nav-booking, .account) {
+  text-shadow: 0 1px 5px #000b;
 }
 .site-header:has(.nav-mega:not([hidden]))::after {
   content: '';
@@ -673,59 +673,17 @@ footer a:hover { text-decoration: underline; }
 .auth-panel .auth-switch {display:block;text-align:center;margin:10px 0;}
 
 
-.visit-guide {
-  min-height: calc(100svh - var(--header-height));
-}
-.guide-panel {
-  --guide-tab-bar-height: 74px;
-  background: white;
-}
-.guide-panel-header {
-  position: sticky;
-  top: var(--site-header-height, var(--header-height));
-  z-index: 3;
-  display: grid;
-  min-height: var(--guide-tab-bar-height);
-  justify-items: center;
-  padding: 10px 18px;
-  background: white;
-  box-shadow: 0 8px 20px #1c242809;
-}
-.guide-tabs {
-  display: flex;
-  justify-content: center;
-  gap: clamp(20px, 5vw, 80px);
-}
-.guide-tabs a {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  padding: 8px 10px;
-  color: var(--navy);
-  text-align: center;
-  font-weight: 550;
-}
-.guide-tabs a:hover { color: var(--accent); }
-.guide-tabs a[aria-current] {
-  color: var(--accent-hover);
-  font-weight: 750;
-}
 .guide-content {
-  width: min(100%, 1040px);
-  margin-inline: auto;
-  padding: clamp(16px, 4vw, 38px);
-  animation: rise-in 250ms ease-out both;
+  width: min(calc(100% - 32px), 1040px);
 }
-.guide-content :is(a, button, #guide-directions, #guide-map) {
-  scroll-margin-top: var(--guide-tab-bar-height);
+.guide-content h1 {
+  margin-bottom: clamp(20px, 3vw, 36px);
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.2;
 }
 .guide-content h2 { margin-bottom: 8px; }
 .guide-hint, .facility-detail p, .operating-guide p { color: var(--muted); }
-.guide-content.guide-overview {
-  width: 100%;
-  padding: 0 0 clamp(38px, 7vw, 96px);
-  animation: none;
-}
+.facility-showcase { padding-bottom: clamp(36px, 7vw, 96px); }
 .facility-showcase-intro {
   max-width: 49rem;
   margin-inline: auto;
@@ -733,7 +691,7 @@ footer a:hover { text-decoration: underline; }
   text-align: center;
   word-break: keep-all;
 }
-.facility-showcase-intro h2 {
+.facility-showcase-intro h1 {
   margin-bottom: 16px;
   font-size: clamp(25px, 3vw, 44px);
   font-weight: 600;
@@ -776,7 +734,8 @@ footer a:hover { text-decoration: underline; }
 .facility-photo-controls :focus-visible { outline-offset: -3px; }
 .facility-map-section {
   width: min(calc(100% - 32px), 1180px);
-  margin-block-start: clamp(40px, 7vw, 96px);
+  margin-block: clamp(40px, 7vw, 96px);
+  scroll-margin-block-start: 18px;
 }
 .facility-map-section h2 {
   font-size: clamp(26px, 3vw, 38px);
@@ -864,7 +823,7 @@ footer a:hover { text-decoration: underline; }
   border-radius: 50%;
   background: var(--pin);
 }
-.facility-detail h2 { margin-top: 15px; }
+.facility-detail > a + h1 { margin-top: 14px; }
 .facility-detail img {
   display: block;
   width: 100%;
@@ -879,7 +838,7 @@ footer a:hover { text-decoration: underline; }
   margin-top: 32px;
   padding-top: 32px;
 }
-.operating-guide .text-link { display: inline-block; margin-top: 10px; }
+.operating-guide .text-link { display: inline-block; justify-self: start; margin-top: 12px; }
 .operating-guide table {
   width: 100%;
   margin-top: 12px;
@@ -936,7 +895,4 @@ footer a:hover { text-decoration: underline; }
 @media (max-width: 740px) {
   .facility-map-board { grid-template-columns: 1fr; }
   .map-pin { min-height: 34px; padding-inline: 5px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .guide-content { animation: none; }
 }

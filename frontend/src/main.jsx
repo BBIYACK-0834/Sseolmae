@@ -1,6 +1,6 @@
 import { HomeHero } from './HomeImages'
 import SiteHeader from './SiteHeader'
-import VisitGuide, { guideRoutes } from './VisitGuide'
+import VisitGuide, { FacilityMap, guideRoutes } from './VisitGuide'
 import Staff from './Staff'
 import Login from './Login'
 import { createRoot } from 'react-dom/client'
@@ -37,11 +37,11 @@ function readPaymentReturn() {
 function App() {
   const [result, setResult] = useState(readPaymentReturn)
   const [route, setRoute] = useState(section)
-  const [heroPalette, setHeroPalette] = useState(null)
   const [session, setSession] = useState(null)
   const [error, setError] = useState('')
   const content = useRef(null)
-  const home = route === 'home' || guideRoutes.includes(route)
+  const home = route === 'home' || route === 'facility-map'
+  const guidePage = guideRoutes.includes(route)
   useEffect(() => {
     const sync = () => setRoute(section())
     const expire = () => {
@@ -59,15 +59,15 @@ function App() {
     }
   }, [])
   useEffect(() => {
-    if (guideRoutes.includes(route)) {
-      const targetId = { directions: 'guide-directions', 'facility-map': 'guide-map' }[route] || 'guide'
-      const target = document.getElementById(targetId)
-      if (!target?.contains(document.activeElement)) target?.focus({ preventScroll: true })
-      target?.scrollIntoView()
-    } else {
-      window.scrollTo({ top: 0, behavior: 'instant' })
+    if (route === 'facility-map') {
+      const map = document.getElementById('guide-map')
+      if (!map?.contains(document.activeElement)) map?.focus({ preventScroll: true })
+      map?.scrollIntoView()
+      return
     }
-  }, [route])
+    if (guidePage) content.current?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [route, guidePage])
 
   useEffect(() => {
     if (home || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -103,7 +103,7 @@ function App() {
       >
         본문 바로가기
       </a>
-      <SiteHeader session={session} route={route} logout={logout} overHero={home && !error && !loginFailed} palette={heroPalette} />
+      <SiteHeader session={session} route={route} logout={logout} overHero={home && !error && !loginFailed} />
       <main id="content" tabIndex={-1} ref={content}>
         {(error || loginFailed) && (
           <p className="notice wrap" role="alert">
@@ -113,9 +113,11 @@ function App() {
         )}
         {home ? (
           <>
-            <HomeHero onPaletteChange={setHeroPalette} />
-            <VisitGuide route={route} demo={session?.demoCheckout} />
+            <HomeHero />
+            <FacilityMap />
           </>
+        ) : guidePage ? (
+          <VisitGuide key={route} route={route} demo={session?.demoCheckout} />
         ) : (
           <div className="wrap inside">
             {!session ? (
@@ -157,7 +159,7 @@ function App() {
             <p>미디어아트 전시 · 눈썰매장</p>
           </div>
           <nav aria-label="푸터 메뉴">
-            <a href="#experiences">시설 안내</a>
+            <a href="#experiences">시설 소개</a>
             <a href="#visit">이용 안내</a>
             <a href="#booking">이용권 예매</a>
           </nav>
