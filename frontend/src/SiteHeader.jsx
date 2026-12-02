@@ -85,7 +85,6 @@ function Dropdown({ id, label, openMenu, setOpenMenu, wide = false, children }) 
 
 export default function SiteHeader({ session, route, logout, overHero }) {
   const [openMenu, setOpenMenu] = useState(null)
-  const [overImage, setOverImage] = useState(false)
   const header = useRef(null)
   useLayoutEffect(() => {
     const element = header.current
@@ -104,15 +103,26 @@ export default function SiteHeader({ session, route, logout, overHero }) {
     const hero = document.getElementById('home-hero')
     if (!hero) return
 
-    const sync = () => setOverImage(hero.getBoundingClientRect().bottom > header.current.offsetHeight)
+    const element = header.current
+    let lastProgress
+    const sync = () => {
+      const { bottom, height } = hero.getBoundingClientRect()
+      const distance = Math.max(1, Math.min(280, height * 0.35))
+      const remaining = bottom - element.offsetHeight
+      const progress = Math.max(0, Math.min(1, 1 - remaining / distance)).toFixed(3)
+      if (progress === lastProgress) return
+      element.style.setProperty('--header-progress', progress)
+      lastProgress = progress
+    }
     sync()
     window.addEventListener('scroll', sync, { passive: true })
     const observer = new ResizeObserver(sync)
     observer.observe(hero)
-    observer.observe(header.current)
+    observer.observe(element)
     return () => {
       observer.disconnect()
       window.removeEventListener('scroll', sync)
+      element.style.removeProperty('--header-progress')
     }
   }, [overHero])
   useEffect(() => setOpenMenu(null), [route])
@@ -127,7 +137,7 @@ export default function SiteHeader({ session, route, logout, overHero }) {
 
   const dropdown = { openMenu, setOpenMenu }
   return (
-    <header ref={header} className={'site-header' + (overHero && overImage ? ' over-hero' : '')}>
+    <header ref={header} className="site-header">
       <div className="wrap navbar">
         <a className="wordmark" href="#home">
           <span className="mark" aria-hidden="true">✳</span> 설매 <small>SEOLMAE</small>
