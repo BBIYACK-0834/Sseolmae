@@ -83,8 +83,9 @@ function Dropdown({ id, label, openMenu, setOpenMenu, wide = false, children }) 
   )
 }
 
-export default function SiteHeader({ session, route, logout }) {
+export default function SiteHeader({ session, route, logout, overHero }) {
   const [openMenu, setOpenMenu] = useState(null)
+  const [overImage, setOverImage] = useState(false)
   const header = useRef(null)
   useLayoutEffect(() => {
     const element = header.current
@@ -98,6 +99,22 @@ export default function SiteHeader({ session, route, logout }) {
       rootStyle.removeProperty('--site-header-height')
     }
   }, [])
+  useLayoutEffect(() => {
+    if (!overHero) return
+    const hero = document.getElementById('home-hero')
+    if (!hero) return
+
+    const sync = () => setOverImage(hero.getBoundingClientRect().bottom > header.current.offsetHeight)
+    sync()
+    window.addEventListener('scroll', sync, { passive: true })
+    const observer = new ResizeObserver(sync)
+    observer.observe(hero)
+    observer.observe(header.current)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', sync)
+    }
+  }, [overHero])
   useEffect(() => setOpenMenu(null), [route])
   useEffect(() => {
     if (!openMenu) return
@@ -110,7 +127,7 @@ export default function SiteHeader({ session, route, logout }) {
 
   const dropdown = { openMenu, setOpenMenu }
   return (
-    <header ref={header} className="site-header">
+    <header ref={header} className={'site-header' + (overHero && overImage ? ' over-hero' : '')}>
       <div className="wrap navbar">
         <a className="wordmark" href="#home">
           <span className="mark" aria-hidden="true">✳</span> 설매 <small>SEOLMAE</small>

@@ -60,8 +60,17 @@ a {
   position: sticky;
   top: 0;
   z-index: 5;
+  border-bottom: 1px solid #1c242826;
   background: #fff;
   color: var(--navy);
+}
+.site-header.over-hero {
+  border-color: #ffffff8c;
+  background: transparent;
+  color: #fff;
+}
+.site-header.over-hero :is(.wordmark, .nav-trigger, .nav-staff, .nav-booking, .nav-notices, .account) {
+  text-shadow: 0 1px 5px #000b;
 }
 .site-header:has(.nav-mega:not([hidden]))::after {
   content: '';
@@ -233,6 +242,10 @@ nav,
   background: #081625 url('/art/winter-light.jpg') center / cover;
   min-height: calc(100vh - var(--site-header-height, var(--header-height)));
   min-height: calc(100svh - var(--site-header-height, var(--header-height)));
+}
+main > .hero:first-child {
+  margin-block-start: calc(-1 * var(--site-header-height, var(--header-height)));
+  min-height: 100svh;
 }
 .hero-media,
 .hero-media img,
