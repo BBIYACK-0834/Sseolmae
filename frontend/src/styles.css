@@ -778,19 +778,9 @@ footer a:hover { text-decoration: underline; }
 .facility-photo-controls :is(button, a):hover { color: var(--accent); }
 .facility-photo-controls :focus-visible { outline-offset: -3px; }
 .facility-map-section { padding-block-end: clamp(40px, 7vw, 96px); }
-.facility-map-board {
-  width: min(calc(100% - 32px), 1320px);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(180px, 21vw, 238px);
-  align-items: start;
-  gap: clamp(18px, 3vw, 36px);
-  padding: clamp(12px, 2.5vw, 28px);
-  border: 1px solid #e3e8e3;
-  border-radius: 18px;
-  background: #fafbf8;
-}
 .facility-map {
   position: relative;
+  width: min(calc(100% - 32px), 1120px);
   border-radius: 12px;
   background: #f7f5ea;
   overflow: hidden;
@@ -815,6 +805,7 @@ footer a:hover { text-decoration: underline; }
   line-height: 1.25;
   text-align: center;
   word-break: keep-all;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
 }
 .map-pin[data-side="right"] { transform: translate(10px, -50%); }
 .map-pin::before {
@@ -823,7 +814,7 @@ footer a:hover { text-decoration: underline; }
   top: 50%;
   left: 100%;
   width: 11px;
-  border-top: 1px solid currentColor;
+  border-top: 1px solid var(--pin);
 }
 .map-pin[data-side="right"]::before { left: auto; right: 100%; }
 .map-pin::after {
@@ -836,29 +827,13 @@ footer a:hover { text-decoration: underline; }
   transform: translateY(-50%);
   border: 1px solid #fffdf1;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--pin);
 }
 .map-pin[data-side="right"]::after { left: auto; right: calc(100% + 8px); }
-.map-pin:is(:hover, :focus-visible) { z-index: 1; background: #fff; }
-.facility-map-key { display: block; min-width: 0; padding-block: clamp(6px, 1vw, 12px); }
-.facility-map-key h3 { font-size: 1rem; margin-block-end: 8px; }
-.facility-map-key ul { list-style: none; margin: 0; padding: 0; }
-.facility-map-key li + li { border-top: 1px solid #e3e8e3; }
-.facility-map-key a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding-block: 8px;
-  font-size: .9375rem;
-  font-weight: 650;
-}
-.facility-map-key a:hover { color: var(--accent); }
-.map-key-dot {
-  flex: 0 0 9px;
-  height: 9px;
-  border-radius: 50%;
+.map-pin:is(:hover, :focus-visible, :active) {
+  z-index: 1;
   background: var(--pin);
+  color: #fff;
 }
 .facility-detail > a + h1 { margin-top: 14px; }
 .detail-back {
@@ -941,6 +916,5 @@ footer a:hover { text-decoration: underline; }
 .ticket-details dd { margin: 0; overflow-wrap: anywhere; }
 .package-manager { padding-block: 22px; border-bottom: 1px solid #dce6eb; }
 @media (max-width: 740px) {
-  .facility-map-board { grid-template-columns: 1fr; }
   .map-pin { min-height: 34px; padding-inline: 5px; }
 }

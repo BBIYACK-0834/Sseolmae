@@ -75,29 +75,14 @@ export function FacilityMap() {
   return (
     <section id="guide-map" className="facility-map-section" aria-labelledby="map-title">
       <GuideIntro id="map-title" title="시설 안내도" description="지도에서 시설 이름을 누르면 상세 안내를 볼 수 있어요." />
-      <div className="wrap facility-map-board">
-        <div className="facility-map">
-          <img className="map-drawing" src="/art/facility-map.webp" alt="" width="1536" height="1024" loading="lazy" />
-          {facilities.map(({ id, name, x, y, color, side }) => (
-            <a className="map-pin" key={id} href={'#' + id} data-side={side}
-              style={{ left: x + '%', top: y + '%', '--pin': color }}>
-              {name}
-            </a>
-          ))}
-        </div>
-        <nav className="facility-map-key" aria-label="지도 시설 목록">
-          <h3>시설 목록</h3>
-          <ul>
-            {facilities.map(({ id, name, color }) => (
-              <li key={id}>
-                <a href={'#' + id}>
-                  <span className="map-key-dot" style={{ '--pin': color }} aria-hidden="true" />
-                  {name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <div className="wrap facility-map">
+        <img className="map-drawing" src="/art/facility-map.webp" alt="" width="1536" height="1024" loading="lazy" />
+        {facilities.map(({ id, name, x, y, color, side }) => (
+          <a className="map-pin" key={id} href={'#' + id} data-side={side}
+            style={{ left: x + '%', top: y + '%', '--pin': color }}>
+            {name}
+          </a>
+        ))}
       </div>
     </section>
   )
