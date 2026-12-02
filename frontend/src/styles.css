@@ -57,18 +57,18 @@ a {
   margin-inline: auto;
 }
 .site-header {
+  --nav-stroke: #ffffff63;
+  --nav-hover: #ffffff20;
   position: sticky;
   top: 0;
   z-index: 5;
-  background: #fff;
-  color: var(--navy);
-  box-shadow: 0 1px 0 var(--line);
-  transition: background-color 180ms ease-out, color 180ms ease-out;
+  background: #20282bf2;
+  color: #fff;
+  box-shadow: 0 1px 0 var(--nav-stroke);
+  transition: background-color 180ms ease-out;
 }
 .site-header.over-hero {
-  background: #101c2370;
-  color: #fff;
-  box-shadow: 0 1px 0 #ffffff45;
+  background: #17232e69;
 }
 .site-header:has(.nav-mega:not([hidden]))::after {
   content: '';
@@ -89,7 +89,7 @@ nav,
 .navbar {
   width: min(calc(100% - 48px), 1500px);
   min-height: var(--header-height);
-  gap: clamp(18px, 4vw, 58px);
+  gap: clamp(12px, 1.5vw, 24px);
 }
 .wordmark {
   gap: 10px;
@@ -101,16 +101,18 @@ nav,
   letter-spacing: 0.14em;
 }
 .mark {
-  color: var(--accent);
+  color: #fff;
   font-size: 29px;
 }
-.over-hero .mark { color: #fff; }
 .navbar nav {
+  flex: 1;
+  min-width: 0;
   align-self: stretch;
-  gap: 2px;
-  margin-inline-end: auto;
-  font-weight: 650;
+  gap: clamp(10px, 2vw, 28px);
+  font-size: .9375rem;
+  font-weight: 600;
 }
+.nav-primary { display: flex; align-self: stretch; margin-inline-start: clamp(4px, 1vw, 16px); }
 .nav-dropdown {
   position: relative;
   display: flex;
@@ -118,28 +120,45 @@ nav,
 }
 .nav-dropdown-wide { position: static; }
 .navbar > .nav-dropdown { align-items: center; }
-.nav-trigger,
-.navbar nav > a {
+.nav-trigger, .nav-staff, .nav-booking {
   display: flex;
   align-items: center;
-  align-self: stretch;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  padding-inline: clamp(14px, 2.5vw, 34px);
+  align-self: center;
   min-height: 44px;
   white-space: nowrap;
 }
-.nav-trigger:hover,
-.nav-trigger[aria-expanded="true"],
-.navbar nav > a:hover {
-  background: var(--ice);
-  color: var(--accent);
+.nav-trigger {
+  padding: 0 clamp(14px, 1.8vw, 24px);
+  border: 1px solid var(--nav-stroke);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
 }
-.over-hero .navbar nav > a:not(.nav-booking):hover { background: #ffffff26; color: #fff; }
-.navbar nav > .nav-booking { background: var(--accent); color: #fff; }
-.navbar nav > .nav-booking:hover,
-.navbar nav > .nav-booking[aria-current] { background: var(--accent-hover); }
+.nav-primary .nav-dropdown:first-child .nav-trigger { border-radius: 999px 0 0 999px; }
+.nav-primary .nav-dropdown:last-child .nav-trigger { border-radius: 0 999px 999px 0; border-inline-start: 0; }
+.nav-trigger:hover, .nav-trigger[aria-expanded="true"] { background: var(--nav-hover); }
+.nav-staff:hover, .account:hover { text-decoration: underline; text-underline-offset: 3px; }
+.nav-booking {
+  gap: 8px;
+  margin-inline-start: auto;
+  padding-inline: 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 750;
+}
+.nav-booking:hover, .nav-booking[aria-current] { background: var(--accent-hover); }
+.nav-calendar {
+  position: relative;
+  width: 14px;
+  height: 13px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+.nav-calendar::before,
+.nav-calendar::after { content: ''; position: absolute; }
+.nav-calendar::before { inset: 3px 0 auto; border-top: 1.5px solid currentColor; }
+.nav-calendar::after { inset: -3px 2px auto; height: 4px; border-inline: 1.5px solid currentColor; }
 .navbar :is(.nav-trigger, .nav-booking):focus-visible { outline-offset: -4px; }
 .nav-panel {
   position: absolute;
@@ -210,17 +229,16 @@ nav,
 }
 .nav-panel :is(a, button):hover { background: #e5f1ef; }
 .account {
-  padding: 8px 13px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
   color: inherit;
   background: transparent;
   font-size: 14px;
   white-space: nowrap;
 }
-.account:hover, .account[aria-expanded="true"] { background: var(--ice); }
-.over-hero .account { border-color: #ffffff83; background: #101c233d; }
-.over-hero .account:hover { background: #ffffff26; }
+.account[aria-expanded="true"] { text-decoration: underline; text-underline-offset: 3px; }
 .hero {
   --hero-gutter: max(28px, calc((100% - 1320px) / 2));
   position: relative;
@@ -609,18 +627,18 @@ footer a:hover { text-decoration: underline; }
   }
   .navbar nav {
     order: 3;
-    width: 100%;
-    gap: 0;
+    flex: 1 0 100%;
+    gap: 8px;
+    min-height: 50px;
     font-size: 14px;
   }
-  .navbar nav > a, .nav-trigger { padding: 0 clamp(5px, 2.3vw, 18px); }
+  .nav-primary { margin-inline-start: 0; }
+  .nav-trigger, .nav-booking { padding-inline: clamp(8px, 2.3vw, 14px); }
+  .nav-booking { gap: 5px; }
   .nav-columns { grid-auto-flow: row; min-height: 0; }
   .nav-column { padding: 10px 12px 12px; }
   .nav-column ul { display: flex; flex-wrap: wrap; gap: 0 8px; }
   .nav-mega .nav-column a { padding: 10px 4px; }
-  .account {
-    padding: 4px 12px;
-  }
   .hero { --hero-gutter: 5%; }
   .hero-copy { padding-block: 30px 138px; }
   .facility-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

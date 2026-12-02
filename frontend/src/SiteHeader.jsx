@@ -122,14 +122,18 @@ export default function SiteHeader({ session, route, logout, overHero }) {
           <span className="mark" aria-hidden="true">✳</span> 설매 <small>SEOLMAE</small>
         </a>
         <nav aria-label="주 메뉴">
-          <Dropdown id="facilities" label="시설 안내" wide {...dropdown}>
-            <MenuColumns groups={facilityGroups} route={route} />
-          </Dropdown>
-          <Dropdown id="visit" label="이용 안내" wide {...dropdown}>
-            <MenuColumns groups={visitGroups} route={route} />
-          </Dropdown>
-          <a className="nav-booking" href="#booking" aria-current={route.startsWith('booking') ? 'page' : undefined}>시설 예약</a>
-          {session?.staff && <a href="#staff">운영 관리</a>}
+          <div className="nav-primary">
+            <Dropdown id="facilities" label="시설 안내" wide {...dropdown}>
+              <MenuColumns groups={facilityGroups} route={route} />
+            </Dropdown>
+            <Dropdown id="visit" label="이용 안내" wide {...dropdown}>
+              <MenuColumns groups={visitGroups} route={route} />
+            </Dropdown>
+          </div>
+          {session?.staff && <a className="nav-staff" href="#staff">운영 관리</a>}
+          <a className="nav-booking" href="#booking" aria-current={route.startsWith('booking') ? 'page' : undefined}>
+            <span className="nav-calendar" aria-hidden="true" />시설 예약
+          </a>
         </nav>
         {session?.userId ? (
           <Dropdown id="account" label="마이페이지" {...dropdown}>
