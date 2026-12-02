@@ -19,9 +19,10 @@ class DemoSchedule implements ApplicationRunner {
   }
 
   public void run(ApplicationArguments ignored) {
-    for (int day = 1; day <= 7; day++) {
+    var today = LocalDate.now(clock);
+    for (int day = 0; day <= 90; day++) {
       var start =
-          LocalDate.now(clock)
+          today
               .plusDays(day)
               .atTime(14, 0)
               .atZone(clock.getZone())

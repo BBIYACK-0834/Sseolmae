@@ -22,7 +22,6 @@ const date = (value) =>
   new Intl.DateTimeFormat('ko-KR', {
     timeZone: 'Asia/Seoul',
     dateStyle: 'medium',
-    timeStyle: 'short',
   }).format(new Date(value))
 
 async function checkout(session, booking) {
@@ -201,9 +200,6 @@ export function PaymentReturn({ session, result, finish }) {
   )
 }
 
-const hour = new Intl.DateTimeFormat('ko-KR', {
-  timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-})
 const dayLabel = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul', dateStyle: 'full',
 })
@@ -219,7 +215,6 @@ export default function ReservationForm({ session, initialType }) {
   const [day, setDay] = useState(draft.day ?? '')
   const [calendarOpen, setCalendarOpen] = useState(!draft.day)
   const [packageId, setPackageId] = useState(draft.packageId ?? '')
-  const [slotId, setSlotId] = useState(draft.slotId ?? '')
   const [adults, setAdults] = useState(draft.adults ?? 0)
   const [children, setChildren] = useState(draft.children ?? 0)
   const [review, setReview] = useState(!!draft.day)
@@ -244,19 +239,23 @@ export default function ReservationForm({ session, initialType }) {
 
   const packages = catalog?.packages ?? []
   const types = new Set(packages.map(item => item.ticketType))
+  const now = Date.now()
   const upcoming = (catalog?.slots ?? []).filter(slot =>
-    slot.remaining > 0 && types.has(slot.ticketType) && Date.parse(slot.startsAt) > Date.now())
-  const days = [...new Set(upcoming.map(slot => visitDay(slot.startsAt)))].sort()
-  const selected = days.includes(day) ? day : ''
+    slot.remaining > 0 && types.has(slot.ticketType) && Date.parse(slot.startsAt) > now)
+  const days = [...new Set(upcoming.map(slot => visitDay(slot.startsAt)))]
+  const selected = day >= visitDay(now) ? day : ''
   const daySlots = upcoming.filter(slot => selected === visitDay(slot.startsAt))
   const offers = packages.filter(item => daySlots.some(slot => slot.ticketType === item.ticketType))
   const offer = offers.find(item => item.id === packageId) ??
     (!packageId ? offers.find(item => item.ticketType === initialType) : undefined)
-  const times = daySlots.filter(slot => slot.ticketType === offer?.ticketType)
-  const slot = times.find(item => item.id === slotId) ?? (!slotId && times.length === 1 ? times[0] : undefined)
   const count = adults + children
+  const matchingSlots = daySlots.filter(slot => slot.ticketType === offer?.ticketType)
+  const slot = matchingSlots
+    .filter(item => item.remaining >= count)
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))[0]
+  const limit = matchingSlots.reduce((max, item) => Math.max(max, Math.min(20, item.remaining)), 0)
   const amount = offer ? offer.adultPrice * adults + offer.childPrice * children : 0
-  const canReview = !!slot && count >= 1 && count <= Math.min(20, slot.remaining)
+  const canReview = !!slot && count >= 1 && count <= limit
 
   function selectDay(value) {
     sessionStorage.removeItem('booking-draft')
@@ -264,7 +263,6 @@ export default function ReservationForm({ session, initialType }) {
     setReview(false)
     setCalendarOpen(false)
     setPackageId('')
-    setSlotId('')
     setError('')
   }
 
@@ -274,15 +272,21 @@ export default function ReservationForm({ session, initialType }) {
     submitting.current = true
     setBusy(true)
     setError('')
-    const storageKey = ['hold-package', session.userId, slot.id, offer.id, adults, children, amount].join(':')
+    const storageKey = ['hold-date', session.userId, selected, offer.id, adults, children, amount].join(':')
     let held = false
     try {
-      const requestId = sessionStorage.getItem(storageKey) || crypto.randomUUID()
-      sessionStorage.setItem(storageKey, requestId)
+      const saved = sessionStorage.getItem(storageKey)
+      const legacyKey = ['hold-package', session.userId, slot.id, offer.id, adults, children, amount].join(':')
+      const attempt = saved ? JSON.parse(saved) : {
+        slotId: slot.id,
+        requestId: sessionStorage.getItem(legacyKey) || crypto.randomUUID(),
+      }
+      sessionStorage.setItem(storageKey, JSON.stringify(attempt))
+      sessionStorage.removeItem(legacyKey)
       const booking = await request('/reservations', {
         method: 'POST',
         csrf: session.csrf,
-        body: { requestId, slotId: slot.id, packageId: offer.id, adults, children, quotedAmount: amount },
+        body: { ...attempt, packageId: offer.id, adults, children, quotedAmount: amount },
       })
       held = true
       sessionStorage.removeItem('booking-draft')
@@ -295,7 +299,7 @@ export default function ReservationForm({ session, initialType }) {
       await checkout(session, booking)
     } catch (e) {
       setError(held ? '예약 내역에서 상태를 확인해 주세요. ' + e.message : e.message)
-      if (e.status === 409) {
+      if (!held && [404, 409].includes(e.status)) {
         sessionStorage.removeItem(storageKey)
         setReview(false)
         setRefresh(v => v + 1)
@@ -308,8 +312,7 @@ export default function ReservationForm({ session, initialType }) {
 
   return (
     <section className="booking-layout">
-      <form className="panel package-booking" onSubmit={submit}>
-        <h2>이용권 예매</h2>
+      <form className="panel package-booking" aria-label="시설 예약" onSubmit={submit}>
         {error && <p role="alert" className="notice">{error}</p>}
         {review && canReview ? (
           <section className="checkout-review" aria-labelledby="review-heading">
@@ -330,7 +333,7 @@ export default function ReservationForm({ session, initialType }) {
                   {busy ? '예약 처리 중…' : session.demoCheckout ? '테스트 예약 확정' : '결제하기'}
                 </button>
               ) : <a className="button" href="#login" onClick={() => {
-                sessionStorage.setItem('booking-draft', JSON.stringify({ day, packageId: offer.id, slotId: slot.id, adults, children }))
+                sessionStorage.setItem('booking-draft', JSON.stringify({ day, packageId: offer.id, adults, children }))
               }}>로그인하고 예매하기</a>}
             </div>
           </section>
@@ -345,8 +348,10 @@ export default function ReservationForm({ session, initialType }) {
               </div>
             )}
             {!catalog && !error && <p role="status">예매 가능한 날짜를 불러오는 중입니다.</p>}
-            {catalog && !days.length && <p role="status">현재 예매 가능한 날짜가 없습니다.</p>}
-            {selected && !calendarOpen && (
+            {catalog && selected && !calendarOpen && !offers.length && (
+              <p className="booking-availability" role="status">이 날짜에는 예매 가능한 패키지가 없습니다.</p>
+            )}
+            {selected && !calendarOpen && offers.length > 0 && (
               <div className="booking-details">
                 <section aria-labelledby="package-heading">
                   <h3 id="package-heading">패키지 선택</h3>
@@ -354,7 +359,6 @@ export default function ReservationForm({ session, initialType }) {
                     {offers.map(item => (
                       <button type="button" key={item.id} aria-pressed={offer?.id === item.id} onClick={() => {
                         setPackageId(item.id)
-                        setSlotId('')
                         setError('')
                       }}>
                         <strong>{item.name}</strong>
@@ -365,15 +369,6 @@ export default function ReservationForm({ session, initialType }) {
                 </section>
                 {offer && (
                   <>
-                    <section className="rounds" aria-labelledby="round-heading">
-                      <h3 id="round-heading">방문 회차</h3>
-                      <div className="round-grid">{times.map(item => (
-                        <button type="button" key={item.id} aria-pressed={slot?.id === item.id} onClick={() => setSlotId(item.id)}>
-                          <strong>{hour.format(new Date(item.startsAt))}</strong>
-                          <small>잔여 {item.remaining}석</small>
-                        </button>
-                      ))}</div>
-                    </section>
                     <h3>인원 선택</h3>
                     {[['성인', adults, setAdults], ['어린이', children, setChildren]].map(([name, value, change]) => (
                       <div className="guest-row" key={name}>
@@ -381,11 +376,11 @@ export default function ReservationForm({ session, initialType }) {
                         <div className="stepper">
                           <button type="button" aria-label={name + ' 한 명 줄이기'} disabled={!value} onClick={() => change(value - 1)}>−</button>
                           <output aria-label={name + ' 인원'}>{value}</output>
-                          <button type="button" aria-label={name + ' 한 명 추가'} disabled={count >= Math.min(20, slot?.remaining ?? 20)} onClick={() => change(value + 1)}>+</button>
+                          <button type="button" aria-label={name + ' 한 명 추가'} disabled={count >= limit} onClick={() => change(value + 1)}>+</button>
                         </div>
                       </div>
                     ))}
-                    {slot && count > slot.remaining && <p role="status">선택한 회차의 잔여석에 맞게 인원을 줄여 주세요.</p>}
+                    {count > limit && <p role="status">이 패키지는 선택한 날짜에 한 번에 {limit}명까지 예약할 수 있습니다.</p>}
                     <div className="booking-total"><span>총 {count}명</span><strong>{won(amount)}</strong></div>
                     <button type="button" disabled={!canReview} onClick={() => setReview(true)}>결제 단계로 이동</button>
                   </>
