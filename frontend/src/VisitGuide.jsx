@@ -3,11 +3,11 @@ import { request } from './api'
 import { defaultScenes } from './HomeImages'
 
 export const facilities = [
-  { id: 'parking', name: '주차장', x: 35, y: 77, color: '#913d36', detail: '시설 진입로 쪽에 있는 주차 구역입니다. 주차 후 카페와 별빛동굴 방향으로 이동할 수 있습니다.' },
-  { id: 'cafe', name: '카페', x: 72, y: 53, color: '#3b654b', detail: '별빛동굴 오른쪽에 있는 휴식 공간입니다.' },
-  { id: 'media-art', name: '별빛동굴 미디어아트', x: 37, y: 51, color: '#4c4779', detail: '빛과 영상, 소리가 만드는 실내 전시입니다.', scene: 0 },
-  { id: 'snow-sled', name: '사계절 썰매장', x: 44, y: 23, color: '#206488', detail: '별빛동굴 위쪽에 있는 야외 썰매 체험 공간입니다.', scene: 1 },
-  { id: 'barbecue', name: '바비큐장', x: 78, y: 29, color: '#975024', detail: '썰매장 오른쪽에 있는 바비큐 공간입니다.' },
+  { id: 'parking', name: '주차장', x: 55, y: 88, side: 'right', color: '#913d36', detail: '시설 진입로 쪽에 있는 주차 구역입니다. 주차 후 카페와 별빛동굴 방향으로 이동할 수 있습니다.' },
+  { id: 'cafe', name: '카페', x: 32, y: 78, color: '#3b654b', detail: '주차장과 별빛동굴 사이에 있는 휴식 공간입니다.' },
+  { id: 'media-art', name: '별빛동굴 미디어아트', x: 38, y: 65, side: 'right', color: '#4c4779', detail: '빛과 영상, 소리가 만드는 실내 전시입니다.', scene: 0 },
+  { id: 'snow-sled', name: '사계절 썰매장', x: 54, y: 25, color: '#206488', detail: '별빛동굴을 지나 만나는 야외 썰매 체험 공간입니다.', scene: 1 },
+  { id: 'barbecue', name: '바비큐장', x: 77, y: 14, color: '#975024', detail: '썰매장 오른쪽에 있는 바비큐 공간입니다.' },
 ]
 const otherFacilities = [
   { id: 'petting-zoo', name: '어린이 동물원', detail: '위치와 상세 이용 정보는 추후 안내합니다.' },
@@ -49,29 +49,29 @@ function FacilityMap() {
   return (
     <section id="guide-map" className="wrap facility-map-section" aria-labelledby="map-title" tabIndex={-1}>
       <h2 id="map-title">시설 안내도</h2>
-      <p className="guide-hint">지도 번호나 시설 이름을 누르면 상세 안내를 볼 수 있어요.</p>
+      <p className="guide-hint">지도에서 시설 이름을 누르면 상세 안내를 볼 수 있어요.</p>
       <div className="facility-map-board">
         <div className="facility-map">
           <img className="map-drawing" src="/art/facility-map.webp" alt="" width="1536" height="1024" loading="lazy" />
-          {facilities.map(({ id, name, x, y, color }, index) => (
-            <a className="map-pin" key={id} href={'#' + id} aria-label={name}
+          {facilities.map(({ id, name, x, y, color, side }) => (
+            <a className="map-pin" key={id} href={'#' + id} data-side={side}
               style={{ left: x + '%', top: y + '%', '--pin': color }}>
-              {index + 1}
+              {name}
             </a>
           ))}
         </div>
         <nav className="facility-map-key" aria-label="지도 시설 목록">
           <h3>시설 목록</h3>
-          <ol>
-            {facilities.map(({ id, name, color }, index) => (
+          <ul>
+            {facilities.map(({ id, name, color }) => (
               <li key={id}>
                 <a href={'#' + id}>
-                  <span className="map-key-number" style={{ '--pin': color }} aria-hidden="true">{index + 1}</span>
+                  <span className="map-key-dot" style={{ '--pin': color }} aria-hidden="true" />
                   {name}
                 </a>
               </li>
             ))}
-          </ol>
+          </ul>
         </nav>
       </div>
     </section>
