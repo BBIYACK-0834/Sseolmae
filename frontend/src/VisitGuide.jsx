@@ -49,10 +49,10 @@ function FacilityShowcase() {
 export function FacilityMap() {
   return (
     <section id="facility-map" className="wrap facility-map-section" aria-labelledby="map-title">
-      <header className="guide-data-title">
+      <header className="guide-data-title" data-reveal>
         <h2 id="map-title" data-guide-heading tabIndex={-1}>시설 안내도</h2>
       </header>
-      <div className="facility-map">
+      <div className="facility-map" data-reveal>
         <img className="map-drawing" src="/art/facility-map.webp" alt="" width="1536" height="1024" loading="lazy" />
         {facilities.map(({ id, name, x, y, color, side }) => (
           <a className="map-pin" key={id} href={'#' + id} data-side={side}
@@ -87,10 +87,10 @@ function DetailBackLink() {
 export function OperatingGuide({ demo }) {
   return (
     <section id="visit" className="wrap guide-data" aria-labelledby="use-guide-heading">
-      <div className="guide-data-title">
+      <div className="guide-data-title" data-reveal>
         <h2 id="use-guide-heading" data-guide-heading tabIndex={-1}>이용 안내</h2>
       </div>
-      <table className="guide-table" aria-labelledby="use-guide-heading">
+      <table className="guide-table" aria-labelledby="use-guide-heading" data-reveal>
         <thead><tr><th scope="col">항목</th><th scope="col">안내</th></tr></thead>
         <tbody>
           <tr><th scope="row">운영 일정</th><td><a className="text-link" href="#booking">예매 가능 날짜 확인</a></td></tr>
@@ -115,11 +115,11 @@ function FeeGuide({ demo }) {
 
   return (
     <section id="fees" className="guide-fees" aria-labelledby="fee-guide-heading">
-      <div className="guide-data-title">
+      <div className="guide-data-title" data-reveal>
         <h3 id="fee-guide-heading" data-guide-heading tabIndex={-1}>이용 금액</h3>
         {demo && <span>시연용 요금</span>}
       </div>
-      <table className="guide-table" aria-labelledby="fee-guide-heading">
+      <table className="guide-table" aria-labelledby="fee-guide-heading" data-reveal>
         <thead><tr><th scope="col">패키지</th><th scope="col">성인</th><th scope="col">어린이</th></tr></thead>
         <tbody>
           {prices?.map(offer => <tr key={offer.id}><th scope="row">{offer.name}</th><td>{won(offer.adultPrice)}</td><td>{won(offer.childPrice)}</td></tr>)}

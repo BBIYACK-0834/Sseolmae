@@ -374,7 +374,9 @@ main > .hero:first-child {
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(12px); }
 }
-[data-reveal].entered { animation: rise-in 420ms ease-out both; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal].entered { animation: rise-in 420ms ease-out; }
+}
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
   .nav-panel { animation: none; }
@@ -1106,7 +1108,7 @@ a.auth-provider:hover { filter: brightness(.92); }
 }
 .guide-data-title :is(h2, h3) { line-height: 1.2; letter-spacing: -0.04em; }
 .guide-data-title h2 { font-size: clamp(28px, 3.5vw, 44px); }
-.guide-data-title h3, .facility-map-section .guide-data-title h2 { font-size: clamp(23px, 2.8vw, 34px); }
+.guide-data-title h3 { font-size: clamp(23px, 2.8vw, 34px); }
 .guide-data-title span { color: var(--muted); font-size: .875rem; }
 .guide-table {
   width: 100%;

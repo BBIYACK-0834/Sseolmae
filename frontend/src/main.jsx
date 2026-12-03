@@ -48,6 +48,7 @@ function App() {
   const [session, setSession] = useState(null)
   const [error, setError] = useState('')
   const content = useRef(null)
+  const previousRoute = useRef(null)
   const inpageGuide = homeGuideRoutes.includes(route)
   const home = route === 'home' || inpageGuide
   const guidePage = guideRoutes.includes(route)
@@ -96,15 +97,32 @@ function App() {
   }, [needsBookingLogin, paymentPage, route, session?.userId])
 
   useLayoutEffect(() => {
+    const from = previousRoute.current
+    previousRoute.current = route
     if (inpageGuide) {
       const guide = document.getElementById(route)
       if (!guide?.contains(document.activeElement)) guide?.querySelector('[data-guide-heading]')?.focus({ preventScroll: true })
-      guide?.scrollIntoView({ behavior: 'instant' })
+      const fromHome = from === 'home' || homeGuideRoutes.includes(from)
+      guide?.scrollIntoView({ behavior: fromHome ? 'auto' : 'instant' })
       return
     }
     if (guidePage || noticePage) content.current?.focus({ preventScroll: true })
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [route, guidePage, inpageGuide, noticePage])
+
+  useEffect(() => {
+    if (!home || !('IntersectionObserver' in window)) return
+    const targets = content.current.querySelectorAll('#home-guide [data-reveal]')
+    const observer = new IntersectionObserver(entries => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue
+        target.classList.add('entered')
+        observer.unobserve(target)
+      }
+    })
+    targets.forEach(target => observer.observe(target))
+    return () => observer.disconnect()
+  }, [home])
 
   useEffect(() => {
     if (home || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
