@@ -1005,7 +1005,7 @@ a.auth-provider:hover { filter: brightness(.92); }
 }
 .facility-photo-controls :is(button, a):hover { color: var(--accent); }
 .facility-photo-controls :focus-visible { outline-offset: -3px; }
-.facility-map-section { padding-block: clamp(40px, 7vw, 96px); }
+.facility-map-section { padding-block: clamp(20px, 3vw, 40px) clamp(40px, 7vw, 96px); }
 .facility-map {
   position: relative;
   width: min(100%, 1120px);
