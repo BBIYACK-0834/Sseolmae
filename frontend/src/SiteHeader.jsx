@@ -5,8 +5,9 @@ const facilityGroups = [
   { title: '시설 안내', links: facilityPages.map(({ id }) => id) },
 ]
 
-const operationsGroups = [
-  { title: '운영 안내', links: [['visit', '이용 안내'], ['fees', '요금 안내']] },
+const visitGroups = [
+  { title: '운영 및 요금', links: [['visit', '이용 안내']] },
+  { title: '교통 및 주차', links: [['directions', '오시는 길'], 'parking'] },
 ]
 
 function MenuColumns({ groups, route, className = '' }) {
@@ -146,8 +147,8 @@ export default function SiteHeader({ session, route, logout, heroId, dark }) {
             <Dropdown id="facilities" label="시설 안내" wide {...dropdown}>
               <MenuColumns groups={facilityGroups} route={route} className="facility-menu" />
             </Dropdown>
-            <Dropdown id="visit" label="운영 안내" wide {...dropdown}>
-              <MenuColumns groups={operationsGroups} route={route} />
+            <Dropdown id="visit" label="이용 안내" wide {...dropdown}>
+              <MenuColumns groups={visitGroups} route={route} />
             </Dropdown>
             <a className="nav-notices" href="#notices" aria-current={route === 'notices' || route.startsWith('notice-') ? 'page' : undefined}>공지사항</a>
           </div>
