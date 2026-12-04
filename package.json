@@ -1,0 +1,9 @@
+{
+  "name": "sseolmae-workspace",
+  "private": true,
+  "scripts": {
+    "setup": "npm ci --prefix frontend",
+    "dev": "node scripts/development.mjs",
+    "test": "node scripts/development.mjs --test && npm run build --prefix frontend"
+  }
+}
